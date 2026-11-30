@@ -2,6 +2,32 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LANDING_PATHS } from '@/components/SiteChrome';
 import { activationUrl, closedState, readClaim } from './early-access';
+import { GA4_EVENT_NAME } from './tracking';
+
+describe('GA4 events for each button on the early access page (D92)', () => {
+  const page = readFileSync('src/app/early-access/page.tsx', 'utf8');
+  const form = readFileSync('src/components/early-access/ClaimForm.tsx', 'utf8');
+  const names = [...`${page}\n${form}`.matchAll(/data-ga4="([^"]+)"|event: '(uae55_[a-z0-9_]+)'|ga4Event\('([A-Za-z0-9_]+)'/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? '');
+
+  it('gives every button its own GA4 event, each a name GA4 accepts', () => {
+    expect([...new Set(names)].sort()).toEqual(
+      ['generate_lead', 'uae55_activate_pro', 'uae55_card_claim', 'uae55_closing_claim', 'uae55_full_see_plans', 'uae55_header_claim', 'uae55_watch_card_demo', 'uae55_watch_intel_demo'].sort(),
+    );
+    for (const n of names) expect(n).toMatch(GA4_EVENT_NAME);
+  });
+
+  it('tells the three Claim my year of Pro buttons apart and counts both links to a video as one', () => {
+    expect(page.match(/data-ga4="uae55_(header|closing)_claim"/g)).toHaveLength(2);
+    expect(form).toContain("ga4Event('uae55_card_claim')");
+    expect(page.match(/data-ga4=\{d\.event\}/g)).toHaveLength(2);
+    expect(page).toContain('<ClickEvents />');
+  });
+
+  it('sends a claim to GA4 as generate_lead with no name or email in it', () => {
+    expect(form).toContain("ga4Event('generate_lead', { form_name: 'early_access_uae55' })");
+    expect(form).not.toMatch(/ga4Event\('[A-Za-z0-9_]+', \{[^}]*\b(email|name)\b[^}]*\}/);
+  });
+});
 
 const good = { name: ' Aisha ', email: 'aisha@example.com' };
 /** Everything a visitor reads on the early access page, in its email or in its link preview. */

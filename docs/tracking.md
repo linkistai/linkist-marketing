@@ -53,7 +53,21 @@ Use one of these, not both, or each click counts twice:
   { event: 'generate_lead', form_name: 'early_access_uae55' }
   ```
 
-  Use a Custom Event trigger `generate_lead` for the Google Ads conversion, the Pixel's Lead event and the LinkedIn conversion. No name or email goes into the data layer.
+  Use a Custom Event trigger `generate_lead` for the Google Ads conversion, the Pixel's Lead event and the LinkedIn conversion. No name or email goes into the data layer. GA4 already gets the claim from the site (next point), so do not add a GA4 event tag for it.
+- **GA4 events straight from the site (D92, 30 November 2026).** The container's Google tag sends no events of its own beyond GA4's automatic ones, so the site sends these to GA4 itself, addressed to `G-77QMEQVJXH`. They go only when the container runs with the visitor's consent, like everything else here. Each one is counted against the link that brought the visitor, so shared links with their own `utm_source` can be compared button by button.
+
+  | GA4 event | When |
+  | --- | --- |
+  | `uae55_header_claim` | Claim my year of Pro in the page's header |
+  | `uae55_card_claim` | Claim my year of Pro on the claim card, every press |
+  | `uae55_closing_claim` | Claim my year of Pro in the closing band |
+  | `generate_lead` | A claim went through (`form_name: early_access_uae55`) |
+  | `uae55_activate_pro` | Activate my year of Pro, after a claim |
+  | `uae55_watch_card_demo` | The digital business card video, its picture or its Watch link |
+  | `uae55_watch_intel_demo` | The Contact Intelligence video, its picture or its Watch link |
+  | `uae55_full_see_plans` | See Pro plans, shown once the places are taken |
+
+  Do not add GA4 event tags for these, or GA4 counts them twice. The data layer pushes (`cta_button_click`, `generate_lead`) stay as they are for the Ads, Pixel and LinkedIn tags.
 - **Activate my year of Pro.** The confirmation's button has `cta_button_click` with `data-cta="early_access_activate_pro"`. It opens the app in the same tab with Pro (annual), the UAE and the coupon chosen and the visitor's email filled in: `https://prm.linkist.ai/plans?plan=pro&period=annual&country=AE&coupon=UAE55&email=…&utm_source=linkist_ai&utm_campaign=early_access_uae55&utm_medium=website&utm_content=early_access_popup`. The email is added only at the click. The link on the page, and the `cta_url` the event carries, leave it out, so no tag can collect it. The link in the visitor's email is the same, with `utm_medium=email&utm_content=early_access_email`.
 - **See Pro plans.** Once the places are taken, the card's button has `data-cta="early_access_full_see_plans"` and opens prm.linkist.ai/plans with Pro chosen.
 - **Ad links.** Each claim carries the landing address's `utm_` values and the click IDs `gclid`, `fbclid` and `li_fat_id`, and the lead email lists them. So give every ad its own `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`.

@@ -79,3 +79,36 @@ export function track(event: Record<string, unknown>): void {
   if (typeof window === 'undefined' || !window.__linkistGtm || window.__linkistGtmOff) return;
   window.dataLayer?.push(event);
 }
+
+/** The GA4 web stream's measurement ID: the one the container's Google tag loads (D92). */
+export const GA4_ID = process.env['NEXT_PUBLIC_GA4_ID']?.trim() || 'G-77QMEQVJXH';
+
+/** What GA4 accepts as an event name: a letter, then letters, digits or underscores, 40 characters at most. */
+export const GA4_EVENT_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+
+/**
+ * Sends an event straight to GA4 (D92). The container's Google tag is GA4's base tag with no event tags, so
+ * data layer events such as `cta_button_click` never reach GA4. A gtag event addressed to the property's ID
+ * does: the Google tag reads it from the data layer. Like track(), nothing is sent unless the container runs
+ * with the visitor's consent. With `then`, the callback runs once GA4 has the event, or after 800 ms at most,
+ * so a click that leaves the page is still counted; without tracking it runs at once.
+ */
+export function ga4Event(name: string, params: Record<string, string> = {}, then?: () => void): void {
+  const on = typeof window !== 'undefined' && !!window.__linkistGtm && !window.__linkistGtmOff && typeof window.gtag === 'function';
+  if (!on) {
+    then?.();
+    return;
+  }
+  if (!then) {
+    window.gtag?.('event', name, { ...params, send_to: GA4_ID });
+    return;
+  }
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    then();
+  };
+  window.setTimeout(go, 800);
+  window.gtag?.('event', name, { ...params, send_to: GA4_ID, event_callback: go, event_timeout: 700 });
+}

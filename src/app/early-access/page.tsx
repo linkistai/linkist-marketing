@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { MessageCircle, Play, Star, Zap, type LucideIcon } from 'lucide-react';
 import { CookieChoicesLink } from '@/components/CookieChoicesLink';
 import { ClaimForm } from '@/components/early-access/ClaimForm';
+import { ClickEvents } from '@/components/early-access/ClickEvents';
 import { closedState } from '@/lib/early-access';
 import { COMPANY, pageMeta } from '@/lib/site';
 
@@ -88,6 +89,7 @@ const DEMOS = [
     href: 'https://www.youtube.com/watch?v=AemkFHSq9_I',
     length: '1:12',
     alt: 'Linkist demo video, 1 minute 12 seconds',
+    event: 'uae55_watch_card_demo',
   },
   {
     src: '/early-access/demo-enrichment.webp',
@@ -96,18 +98,21 @@ const DEMOS = [
     href: 'https://www.youtube.com/watch?v=bUJy8eZwiwE',
     length: '0:44',
     alt: 'Linkist demo video, 44 seconds',
+    event: 'uae55_watch_intel_demo',
   },
 ] as const;
 
 export default function EarlyAccessPage() {
   return (
     <div className="ea">
+      {/* Each marked button goes to GA4 as its own event, counted by the link that brought the visitor (D92). */}
+      <ClickEvents />
       <header className="ea-top">
         <div className="container ea-top__inner">
           <Link href="/">
             <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} priority className="h-[30px] w-auto sm:h-[34px]" />
           </Link>
-          <a href="#claim" className="btn btn--ghost btn--sm ea-top__cta">
+          <a href="#claim" className="btn btn--ghost btn--sm ea-top__cta" data-ga4="uae55_header_claim">
             Claim my year of Pro
           </a>
         </div>
@@ -243,13 +248,13 @@ export default function EarlyAccessPage() {
             {DEMOS.map((d) => (
               <li key={d.title} className="card ea-demo">
                 {/* Out of the tab order, since the Watch link below goes to the same video; screen readers still read it by its alt text. */}
-                <a href={d.href} target="_blank" rel="noopener noreferrer" className="ea-demo__thumb" tabIndex={-1}>
+                <a href={d.href} target="_blank" rel="noopener noreferrer" className="ea-demo__thumb" tabIndex={-1} data-ga4={d.event}>
                   <Image src={d.src} alt={d.alt} width={1119} height={622} sizes="(min-width: 768px) 600px, 92vw" />
                 </a>
                 <div className="ea-demo__body">
                   <h4 className="ea-card__title">{d.title}</h4>
                   <p className="ea-card__text">{d.body}</p>
-                  <a href={d.href} target="_blank" rel="noopener noreferrer" className="ea-watch">
+                  <a href={d.href} target="_blank" rel="noopener noreferrer" className="ea-watch" data-ga4={d.event}>
                     <Play size={13} fill="currentColor" aria-hidden="true" />
                     Watch on YouTube · {d.length}
                   </a>
@@ -264,7 +269,7 @@ export default function EarlyAccessPage() {
         <div className="container text-center">
           <h2 className="ea-h2 mx-auto max-w-[19ch]">Claim your year of Linkist Pro</h2>
           <p className="ea-text mx-auto mt-4 text-muted">Open until 31 December 2026, or until all places are taken.</p>
-          <a href="#claim" className="btn btn--primary mt-7">
+          <a href="#claim" className="btn btn--primary mt-7" data-ga4="uae55_closing_claim">
             Claim my year of Pro
           </a>
         </div>

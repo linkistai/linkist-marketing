@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTM
 import { Turnstile } from '@/components/forms/Turnstile';
 import { CTA_CLASS, J, cta } from '@/content/journeys';
 import { EARLY_ACCESS, SOURCE_KEYS, activationUrl, type Closed } from '@/lib/early-access';
-import { track } from '@/lib/tracking';
+import { ga4Event, track } from '@/lib/tracking';
 
 type Done = { name: string; email: string; emailed: boolean };
 type State =
@@ -36,6 +36,8 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Every press of the card's button, whether or not the claim goes through (D92).
+    ga4Event('uae55_card_claim');
     const fd = new FormData(e.currentTarget);
     const params = new URLSearchParams(window.location.search);
     const source: Record<string, string> = {};
@@ -58,6 +60,8 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
       if (res.ok && data.ok && data.email) {
         setState({ kind: 'done', done: { name: data.name ?? payload.name, email: data.email, emailed: !!data.emailed } });
         track({ event: 'generate_lead', form_name: 'early_access_uae55' });
+        // GA4 gets the claim straight from the site, since the container has no GA4 event tag for it (D92).
+        ga4Event('generate_lead', { form_name: 'early_access_uae55' });
       } else if (res.status === 410 && data.closed) {
         setState({ kind: 'closed', closed: data.closed });
       } else {
@@ -156,7 +160,7 @@ function ClosedCard({ closed }: { closed: Closed }) {
       <h2 className="ea-claim__title">{closed.title}</h2>
       {closed.text ? <p className="mt-2 text-[15px] text-muted">{closed.text}</p> : null}
       {closed.state === 'full' ? (
-        <a href={J.early_access_full_see_plans} {...cta(J.early_access_full_see_plans, 'btn btn--primary mt-5 w-full')}>
+        <a href={J.early_access_full_see_plans} {...cta(J.early_access_full_see_plans, 'btn btn--primary mt-5 w-full')} data-ga4="uae55_full_see_plans">
           See Pro plans
         </a>
       ) : null}
@@ -209,13 +213,17 @@ function Confirmation({ done, titleId, compact }: { done: Done; titleId?: string
 /**
  * Activate my year of Pro, in this tab (RatioX Labs' hand-off, D79). The href is the link without the email, so
  * the tags on this page, which read links and clicks, never see it; a plain click goes to the same link with the
- * email added. A click with a modifier key opens the plain link, and the app asks for the email there.
+ * email added. A click with a modifier key opens the plain link, and the app asks for the email there. Either
+ * click goes to GA4 first; a plain one leaves the page once GA4 has it, or after 800 ms at most (D92).
  */
 function ActivateButton({ email }: { email: string }) {
   const onClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      ga4Event('uae55_activate_pro');
+      return;
+    }
     e.preventDefault();
-    window.location.assign(activationUrl('popup', email));
+    ga4Event('uae55_activate_pro', {}, () => window.location.assign(activationUrl('popup', email)));
   };
   return (
     <a href={activationUrl('popup')} onClick={onClick} className={`btn btn--primary mt-4 w-full ${CTA_CLASS}`} data-cta="early_access_activate_pro">

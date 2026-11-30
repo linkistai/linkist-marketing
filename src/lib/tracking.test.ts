@@ -1,8 +1,78 @@
 import { NextRequest } from 'next/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { middleware } from '@/middleware';
 import { COUNTRY_COOKIE, NOTICE_ONLY, countryCookie } from './consent-region';
-import { CONSENT_KEY, GTM_HOSTS, GTM_ID, bootJs, headScript } from './tracking';
+import { CONSENT_KEY, GA4_EVENT_NAME, GA4_ID, GTM_HOSTS, GTM_ID, bootJs, ga4Event, headScript } from './tracking';
+
+describe('GA4 events straight from the site (D92)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  /** A page where the container has started, unless the overrides say otherwise; returns the gtag calls. */
+  const page = (over: Record<string, unknown> = {}) => {
+    const calls: unknown[][] = [];
+    vi.stubGlobal('window', {
+      __linkistGtm: true,
+      __linkistGtmOff: false,
+      gtag: (...args: unknown[]) => calls.push(args),
+      setTimeout: (fn: () => void, ms: number) => globalThis.setTimeout(fn, ms),
+      ...over,
+    });
+    return calls;
+  };
+
+  it('addresses each event to the GA4 property the container loads', () => {
+    expect(GA4_ID).toBe('G-77QMEQVJXH');
+    const calls = page();
+    ga4Event('uae55_header_claim');
+    ga4Event('generate_lead', { form_name: 'early_access_uae55' });
+    expect(calls).toEqual([
+      ['event', 'uae55_header_claim', { send_to: 'G-77QMEQVJXH' }],
+      ['event', 'generate_lead', { form_name: 'early_access_uae55', send_to: 'G-77QMEQVJXH' }],
+    ]);
+  });
+
+  it('sends nothing before the container starts or after the visitor switches it off', () => {
+    for (const over of [{ __linkistGtm: false }, { __linkistGtmOff: true }, { gtag: undefined }]) {
+      const calls = page(over);
+      ga4Event('uae55_card_claim');
+      expect(calls).toEqual([]);
+    }
+  });
+
+  it('lets a click that leaves the page go once GA4 has the event, or after 800 ms, and only once', () => {
+    vi.useFakeTimers();
+    const calls = page();
+    let left = 0;
+    ga4Event('uae55_activate_pro', {}, () => left++);
+    const sent = calls[0]?.[2] as { send_to: string; event_callback: () => void; event_timeout: number };
+    expect(sent.send_to).toBe('G-77QMEQVJXH');
+    expect(left).toBe(0);
+    sent.event_callback();
+    vi.advanceTimersByTime(1000);
+    expect(left).toBe(1);
+
+    ga4Event('uae55_activate_pro', {}, () => left++);
+    vi.advanceTimersByTime(799);
+    expect(left).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(left).toBe(2);
+  });
+
+  it('lets the click go at once when nothing is tracked', () => {
+    page({ __linkistGtm: false });
+    let left = 0;
+    ga4Event('uae55_activate_pro', {}, () => left++);
+    expect(left).toBe(1);
+  });
+
+  it('knows GA4’s rule for event names', () => {
+    for (const ok of ['generate_lead', 'uae55_watch_intel_demo', 'a']) expect(ok).toMatch(GA4_EVENT_NAME);
+    for (const bad of ['1uae', 'uae55-claim', 'uae55 claim', '', 'x'.repeat(41)]) expect(bad).not.toMatch(GA4_EVENT_NAME);
+  });
+});
 
 describe('Google Tag Manager start (D75)', () => {
   it('runs the marketing team container on the live hosts only', () => {
