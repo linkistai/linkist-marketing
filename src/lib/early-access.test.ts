@@ -109,13 +109,13 @@ describe('the page text (Liju’s notes v2.1)', () => {
     }
   });
 
-  it('strikes through the usual price on the year-of-Pro card, and says so to screen readers (owner, 1 December 2026, D94)', () => {
+  it('strikes through the usual price on the year-of-Pro card with a white line, and says so to screen readers (owner, 1 December 2026, D94)', () => {
     const page = readFileSync('src/app/early-access/page.tsx', 'utf8');
     const card = page.slice(page.indexOf('className="ea-figure"'), page.indexOf('One year of Linkist Pro</h3>'));
     expect(card).toMatch(/<s className="ea-figure__was">\s*AED 400 <span className="ea-figure__usd">\(USD 100\)<\/span>\s*<\/s>/);
     expect(card).toContain('<span className="sr-only">Usually </span>');
     expect(card).toContain('free for Founding Members');
-    expect(readFileSync('src/styles/early-access.css', 'utf8')).toMatch(/\.ea-figure__was::after \{[^}]*background: currentColor/);
+    expect(readFileSync('src/styles/early-access.css', 'utf8')).toMatch(/\.ea-figure__was::after \{[^}]*background: var\(--color-text\)/);
   });
 
   it('gives the landing page its own header and footer', () => {

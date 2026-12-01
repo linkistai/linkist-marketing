@@ -216,8 +216,9 @@
     font-size: 0.6em;
     letter-spacing: 0;
   }
-  /* The usual price, struck through with one straight line across both amounts (D94).
-     A drawn line rather than text-decoration: the smaller dollar amount would otherwise get its own, lower line. */
+  /* The usual price, struck through with one straight white line across both amounts (D94).
+     A drawn line rather than text-decoration: the smaller dollar amount would otherwise get its own, lower line.
+     The line takes the text colour, white on the dark site, so it reads over the coral price. */
   .ea-figure__was {
     position: relative;
     display: inline-block;
@@ -231,7 +232,7 @@
     top: 52%;
     height: 2px;
     border-radius: 1px;
-    background: currentColor;
+    background: var(--color-text);
   }
   .ea-icon {
     color: var(--brand-coral);
