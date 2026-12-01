@@ -166,8 +166,13 @@ export default function EarlyAccessPage() {
           <h2 className="ea-h2 mt-3">What you get as a Founding Member</h2>
           <ul className="ea-gets mt-8">
             <li className="card ea-card">
+              {/* The usual price struck through: Founding Members pay nothing for the year (D94). */}
               <p className="ea-figure">
-                AED 400 <span className="ea-figure__usd">(USD 100)</span>
+                <span className="sr-only">Usually </span>
+                <s className="ea-figure__was">
+                  AED 400 <span className="ea-figure__usd">(USD 100)</span>
+                </s>
+                <span className="sr-only">, free for Founding Members</span>
               </p>
               <h3 className="ea-card__title mt-3">One year of Linkist Pro</h3>
               <p className="ea-card__text">
