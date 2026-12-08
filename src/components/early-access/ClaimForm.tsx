@@ -85,7 +85,7 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
         <>
           {/* The card's words follow the owner's mockup (26 November 2026, D83). */}
           <h2 className="ea-claim__title">Claim your Founding Member place</h2>
-          <p className="mt-1.5 text-sm text-muted">Open to the first 55 eligible sign-ups. Claim by 31 December 2026 or before all places are taken.</p>
+          <p className="mt-1.5 text-sm text-muted">Places are limited. Claim by 31 December 2026 or before all places are taken.</p>
           {/* method="post" keeps names and emails out of the address bar if the page's script has not loaded yet. */}
           <form onSubmit={onSubmit} method="post" className="mt-5 flex flex-col gap-4" noValidate>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />

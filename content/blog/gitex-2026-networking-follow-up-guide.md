@@ -126,7 +126,7 @@ Linkist is a relationship manager with a digital business card, built in the UAE
 - **Remember:** search later by what you recall, such as “the fintech founder from GITEX”.
 - **Follow up:** on Pro, Linkist nudges you before a follow-up slips and drafts the message from the context you saved. Pro also scans several cards at once and has a badge scanner.
 
-**Based in the UAE?** To mark the UAE’s 55th National Day, Linkist is giving 55 UAE-based professionals one year of Linkist Pro, worth AED 400 (USD 100), as Founding Members. The offer is open until 31 December 2026 or until the places are taken. [Claim your place](/early-access).
+**Based in the UAE?** To mark the UAE’s 55th National Day, Linkist is giving UAE-based professionals one year of Linkist Pro, worth AED 400 (USD 100), as Founding Members. The offer is open until 31 December 2026 or until the places are taken. [Claim your place](/early-access).
 
 ## Frequently asked questions
 

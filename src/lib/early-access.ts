@@ -1,10 +1,11 @@
 /**
  * The UAE 55 early access offer (D77, changed by D79 on 17 November 2026 from Liju's "Linkist UAE 55: website
- * text changes" v2.1 and RatioX Labs' "Early Access Page Changes"): 55 places for professionals in the UAE, one
+ * text changes" v2.1 and RatioX Labs' "Early Access Page Changes"): limited places for professionals in the UAE, one
  * year of Pro (annual) through the coupon UAE55, which the app applies by itself, open until the end of
  * 31 December 2026 in Dubai or until the places are taken. The site does not count the places (owner: "Just say
- * 55 places without a counter"); the coupon's own limit in the app does, and EARLY_ACCESS_CLOSED shows the page
- * as full once they are gone.
+ * 55 places without a counter"), and since 8 December 2026 (D95) it names no number at all: the owner raised
+ * the limit to 100 and asked for the 55 to go. The coupon's own limit in the app counts them, and
+ * EARLY_ACCESS_CLOSED shows the page as full once they are gone.
  */
 export const EARLY_ACCESS = {
   /** The end of 31 December 2026, Dubai time. */
@@ -59,7 +60,7 @@ export interface Closed {
   readonly text?: string;
 }
 
-const FULL: Closed = { state: 'full', title: 'All 55 Founding Member places have been claimed.', text: 'You can still try Linkist Pro.' };
+const FULL: Closed = { state: 'full', title: 'All Founding Member places have been claimed.', text: 'You can still try Linkist Pro.' };
 const CLOSED: Closed = { state: 'closed', title: 'Early access sign-up closed on 31 December 2026.' };
 
 /** Why the form no longer takes claims, or null while it is open. EARLY_ACCESS_CLOSED marks the places as taken. */

@@ -76,7 +76,7 @@ export const J = {
   community_final_start_now: 'https://prm.linkist.ai/plans?choose=1&utm_source=linkist_ai&utm_medium=website&utm_campaign=website_cta&utm_content=community_final_start_now',
   // C06
   community_ideas: 'https://prm.linkist.ai/ideas?utm_source=linkist_ai&utm_medium=website&utm_campaign=website_cta&utm_content=community_ideas',
-  // Early access page (D79): "See Pro plans" once the 55 places are taken. Its "Activate my year of Pro" links
+  // Early access page (D79): "See Pro plans" once the places are taken. Its "Activate my year of Pro" links
   // carry the visitor's email and the app's own tags, so they are built in src/lib/early-access.ts instead.
   early_access_full_see_plans: 'https://prm.linkist.ai/plans?plan=pro&utm_source=linkist_ai&utm_medium=website&utm_campaign=website_cta&utm_content=early_access_full_see_plans',
   // Buttons row 68

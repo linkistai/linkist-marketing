@@ -10,7 +10,7 @@ import { COMPANY, pageMeta } from '@/lib/site';
 
 export const metadata: Metadata = pageMeta(
   'Get early access',
-  'To mark the UAE’s 55th National Day, we’re giving 55 professionals in the UAE early access and the chance to help shape Linkist.',
+  'To mark the UAE’s 55th National Day, we’re giving professionals in the UAE early access and the chance to help shape Linkist.',
   '/early-access',
   { image: '/og/early-access.png' },
 );
@@ -29,7 +29,7 @@ export const revalidate = 600;
  */
 
 const GETS: readonly { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: Star, title: 'Founding Member status', body: 'Recognised as one of the first 55 people to use Linkist.' },
+  { icon: Star, title: 'Founding Member status', body: 'Recognised as one of the first people to use Linkist.' },
   { icon: Zap, title: 'Early access', body: 'Use new features before they are released to everyone.' },
 ];
 
@@ -50,7 +50,7 @@ const TERMS = [
   'No card needed to start.',
   'After 12 months, Pro continues at AED 400 (USD 100) a year only if you add a card. Otherwise your account moves to the free Essential plan. We’ll remind you first.',
   'For professionals based in the UAE only.',
-  'Limited to the first 55 sign-ups, one per person.',
+  'Places are limited, one per person.',
   'Claim by 31 December 2026, 23:59 Dubai time.',
   'The feedback survey 2 weeks after you join is a request, not a condition of the offer.',
 ] as const;
@@ -124,10 +124,10 @@ export default function EarlyAccessPage() {
           <div>
             <p className="eyebrow eyebrow--accent">Built in the UAE · Celebrating the UAE’s 55th National Day</p>
             <h1 className="ea-h1 mt-5">
-              One year of Linkist Pro on us <span className="em-coral">for 55 UAE-based professionals.</span>
+              One year of Linkist Pro on us <span className="em-coral">for UAE-based professionals.</span>
             </h1>
             <p className="ea-lede mt-6">
-              Linkist helps you remember the people you meet, what you discussed and when to follow up. To mark the UAE’s 55th National Day, we’re inviting 55 professionals to join us as Founding Members.
+              Linkist helps you remember the people you meet, what you discussed and when to follow up. To mark the UAE’s 55th National Day, we’re inviting professionals in the UAE to join us as Founding Members.
             </p>
             <p className="ea-callout mt-7">
               {/* The amount stays on one line on a phone (D86). */}
@@ -147,7 +147,7 @@ export default function EarlyAccessPage() {
             <p className="ea-label">A thank-you to the UAE</p>
             <h2 className="ea-h2 mt-3">Celebrating 55 years of the UAE.</h2>
             <p className="ea-text mt-6">
-              Linkist was founded in the UAE, a country that makes it possible to build something new. To mark the UAE’s 55th National Day, we’re giving <strong>55</strong> professionals early access as{' '}
+              Linkist was founded in the UAE, a country that makes it possible to build something new. To mark the UAE’s 55th National Day, we’re giving professionals early access as{' '}
               <strong>Founding Members</strong>, with one year of Linkist Pro,{' '}
               <strong>
                 worth <span className="whitespace-nowrap">AED 400 (USD 100)</span>

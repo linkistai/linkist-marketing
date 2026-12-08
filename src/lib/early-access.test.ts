@@ -61,7 +61,7 @@ describe('early access claims (D77, D79)', () => {
     expect(closedState(new Date('2026-11-17T10:00:00+04:00'), undefined)).toBeNull();
     expect(closedState(new Date('2026-12-31T23:59:00+04:00'), '')).toBeNull();
     expect(closedState(new Date('2027-01-01T00:00:01+04:00'), undefined)).toEqual({ state: 'closed', title: 'Early access sign-up closed on 31 December 2026.' });
-    expect(closedState(new Date('2026-11-20T10:00:00+04:00'), '1')).toEqual({ state: 'full', title: 'All 55 Founding Member places have been claimed.', text: 'You can still try Linkist Pro.' });
+    expect(closedState(new Date('2026-11-20T10:00:00+04:00'), '1')).toEqual({ state: 'full', title: 'All Founding Member places have been claimed.', text: 'You can still try Linkist Pro.' });
   });
 });
 
@@ -85,10 +85,13 @@ describe('the hand-off to the app (RatioX Labs, D79)', () => {
 });
 
 describe('the page text (Liju’s notes v2.1)', () => {
-  it('says 55 places and 31 December, and never asks anyone to paste a code', () => {
+  it('names no number of places (D95), says 31 December, and never asks anyone to paste a code', () => {
     for (const f of PAGE_FILES) {
       const t = readFileSync(f, 'utf8');
       expect(/\b200 (early|people|places|professionals|Founding)|first 200|All 200/.test(t), f).toBe(false);
+      // What visitors read, not the comments; "UAE 55" is the campaign's name, not a number of places.
+      const shown = t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      expect(/(?<!UAE )\b(55|100) (early|people|places|professionals|members|Founding|UAE-based)|(first|All|our) (55|100)\b|<strong>55<\/strong>/i.test(shown), f).toBe(false);
       expect(t.includes('6 December'), f).toBe(false);
       expect(/paste/i.test(t), f).toBe(false);
     }
