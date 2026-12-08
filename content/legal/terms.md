@@ -7,7 +7,7 @@
   "version": "1.4",
   "effective": "2026-11-23",
   "updated": "2026-11-23",
-  "supplied": "Linkist Admin Console at prm.linkist.ai, global legal set, policy version 1.4 (published 23 November 2026), read through its resolveLegalDocuments function",
+  "supplied": "Linkist Admin Console at prm.linkist.ai, global legal set, policy version 1.4, read through its resolveLegalDocuments function",
   "imported": "2026-12-08"
 }
 ---
