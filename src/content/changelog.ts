@@ -59,6 +59,16 @@ export const CHANGELOG: readonly Change[] = [
     source: 'linkist.ai/blogs, dated June 2026',
   },
   {
+    date: '2026-11-23',
+    tag: 'Legal',
+    title: 'Terms of Service and Privacy Policy, version 1.4',
+    items: [
+      'The single Terms and Privacy document is split into a Terms of Service (sections 1 to 28) and a Privacy Policy (sections P1 to P21), published from the Linkist Admin Console.',
+      'They cover prices set separately for the UAE in AED and elsewhere in USD, lifetime plans, Bundles, group purchases and voucher codes, Card Writer and your own NFC tags, messages and introductions between users, and connected Google and Microsoft accounts. A faulty, damaged or wrong Card is replaced at no cost, and every Card carries a QR code.',
+    ],
+    source: 'Linkist Admin Console, policy version 1.4, reproduced at /legal/terms and /legal/privacy',
+  },
+  {
     date: '2026-09-07',
     tag: 'Legal',
     title: 'Linkist Terms and Privacy, version 1.0',

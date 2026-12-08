@@ -36,7 +36,7 @@ RatioX Labs DWC-LLC is the data controller for personal data processed by Linkis
 
 ## 4. Governing law
 
-The Linkist Terms and Privacy are governed by the laws of the United Arab Emirates as applied in Dubai, and disputes may be taken to the courts of Dubai; a consumer keeps the mandatory protection of the country where they live (Terms and Privacy, section 19).
+The Linkist Terms of Service are governed by the laws of the United Arab Emirates as applied in Dubai, and disputes may be taken to the courts of Dubai; a consumer keeps the mandatory protection of the country where they live (Terms of Service, section 26).
 
 ## 5. Websites and products
 
@@ -45,4 +45,4 @@ The Linkist Terms and Privacy are governed by the laws of the United Arab Emirat
 
 ## 6. Documents in force
 
-The Linkist Terms and Privacy, version 1.0, effective 7 September 2026, reproduced on this website at /legal/terms, with Part 2, Privacy, also on its own at /legal/privacy.
+The Linkist Terms of Service and Privacy Policy, version 1.4, effective 23 November 2026, reproduced on this website at /legal/terms and /legal/privacy.

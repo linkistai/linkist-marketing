@@ -36,7 +36,7 @@ const FEATURES = [
 
 const FAQ = [
   { q: 'Does it cost anything?', a: 'No. Free forever, no payment details. Every profile includes PRM Essential.' },
-  { q: 'Which cards and stickers work?', a: 'Any writable NTAG-type NFC card or sticker that you own; never a bank, payment, access, transport or ID card (T 14). Linkist checks the chip first.' },
+  { q: 'Which cards and stickers work?', a: 'Any writable NTAG-type NFC card or sticker that you own; never a bank, payment, access, transport or ID card (T 18). Linkist checks the chip first.' },
   { q: 'Do I need a Linkist profile?', a: 'Yes, on any plan, including Essential. If you don’t have one, you can create it as part of activation. Only Linkist profiles can be written to the card; other profiles or web links are not supported.' },
   { q: 'Do I need a particular phone?', a: 'Writing to the card needs Chrome on an Android phone with NFC. The profile then opens on every phone.' },
   { q: 'What happens to the old link on the card?', a: 'It is replaced by your Linkist address. You can update the profile behind it any time without touching the card.' },

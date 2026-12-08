@@ -4,6 +4,11 @@
  * T + section for Part 1 (Terms of use) and P + section for Part 2 (Privacy), or the product as
  * walked through on 10 September 2026 (docs/01-audit.md). Nothing is claimed that neither the
  * document nor the product states; the gaps are listed as gaps (C8, C9).
+ *
+ * STALE (8 December 2026, D96): the site now carries the Terms of Service and Privacy Policy 1.4 of
+ * 23 November 2026, which renumber every section. The T and P citations and the claims below still
+ * follow version 1.0. They feed only the hidden _ai and _security pages; re-check every line against
+ * content/legal/terms.md and privacy.md before either page is published again.
  */
 import type { FaqItem } from '@/components/Faq';
 import { G } from '@/lib/glossary';

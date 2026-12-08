@@ -51,8 +51,8 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
       { href: J.footer_ideas, label: 'Suggest a feature', external: true },
       { href: '/contact', label: 'Contact' },
       { href: '/legal', label: 'Legal' },
-      { href: '/legal/privacy', label: 'Privacy' },
-      { href: '/legal/terms', label: 'Terms and Privacy' },
+      { href: '/legal/privacy', label: 'Privacy Policy' },
+      { href: '/legal/terms', label: 'Terms of Service' },
     ],
   },
 ];

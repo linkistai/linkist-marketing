@@ -1,6 +1,6 @@
 /**
  * Company facts for the about, contact and customers pages (checkpoint 6). Every line traces to
- * the Linkist Terms and Privacy (version 1.0, effective 7 September 2026), the current linkist.ai
+ * the Linkist Terms of Service and Privacy Policy (version 1.4, effective 23 November 2026), the current linkist.ai
  * footer, or the product as walked through on 10 September 2026. The team is not named until
  * the client confirms names and roles (C10).
  */
@@ -9,9 +9,9 @@ import { envString } from '@/lib/site';
 export const LEGAL_NAME = 'RatioX Labs DWC-LLC';
 export const TRADING_AS = 'Linkist';
 export const ADDRESS_LINES = ['Dubai South Business Park, Building A3, 3rd Floor', 'Dubai South, Dubai, United Arab Emirates'] as const;
-export const GOVERNING_LAW = 'The laws of the United Arab Emirates as applied in Dubai; disputes may be taken to the courts of Dubai, and a consumer keeps the mandatory protection of the country where they live (Terms and Privacy, section 19).';
-/** Part 2 of the Terms and Privacy: where the law of your country gives you more protection, you have it. */
-export const DATA_LAW = 'the Linkist Terms and Privacy, Part 2';
+export const GOVERNING_LAW = 'The laws of the United Arab Emirates as applied in Dubai; disputes may be taken to the courts of Dubai, and a consumer keeps the mandatory protection of the country where they live (Terms of Service, section 26).';
+/** The Privacy Policy: where the law of your country gives you more protection, you have it. */
+export const DATA_LAW = 'the Linkist Privacy Policy';
 
 /** Published addresses first; environment overrides when set (C12). */
 export const SUPPORT = envString(process.env['NEXT_PUBLIC_SUPPORT_EMAIL']) ?? 'support@linkist.ai';
