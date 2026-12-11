@@ -94,28 +94,15 @@ export function activationUrl(placement: keyof typeof PLACEMENTS, email?: string
 
 /**
  * The application for complimentary Pro on the post-offer page (the owner's "09 Post-offer landing page" and
- * "10 Sample application form", 11 December 2026, D98). Every choice is stored as Pending Review for the team;
- * the reason is asked for, and required, only with Pro - Complimentary.
+ * "10 Sample application form", 11 December 2026, D98). Since the owner's notes of the same evening (D99) it is for
+ * complimentary Pro only: no choice of plan, and the reason is always required. Anyone who wants another plan is
+ * pointed to the home page or the plans page. Each application is stored as Pending Review for the team.
  */
-export const PREFERRED_PLANS = [
-  { value: 'free', label: 'Free' },
-  { value: 'essential', label: 'Essential' },
-  { value: 'pro_paid', label: 'Pro - Paid' },
-  { value: 'pro_complimentary', label: 'Pro - Complimentary' },
-  { value: 'teams', label: 'Teams' },
-  { value: 'enterprise', label: 'Enterprise' },
-] as const;
-export type PreferredPlan = (typeof PREFERRED_PLANS)[number]['value'];
-export const COMPLIMENTARY: PreferredPlan = 'pro_complimentary';
-export const planLabel = (v: PreferredPlan) => PREFERRED_PLANS.find((p) => p.value === v)?.label ?? v;
-
 export interface Application {
   readonly name: string;
   readonly email: string;
   readonly mobile: string;
-  readonly plan: PreferredPlan;
-  /** Only with Pro - Complimentary. */
-  readonly reason: string | null;
+  readonly reason: string;
   readonly source: Partial<Record<SourceKey, string>>;
 }
 
@@ -128,24 +115,19 @@ export function readApplication(body: Record<string, unknown>): { ok: true; appl
   const name = text(body['name'], 80);
   const email = text(body['email'], 200).toLowerCase();
   const mobile = text(body['mobile'], 30);
-  const planRaw = text(body['plan'], 40);
-  const plan = PREFERRED_PLANS.find((p) => p.value === planRaw)?.value;
   const reasonRaw = typeof body['reason'] === 'string' ? body['reason'].replace(/(?![\n\t])\p{Cc}/gu, '').trim() : '';
   const errors: Record<string, string> = {};
   if (!NAME.test(name)) errors['name'] = 'Enter your full name.';
   if (!EMAIL.test(email)) errors['email'] = 'Enter a valid email address.';
   if (!MOBILE.test(mobile) || digits(mobile) < 8 || digits(mobile) > 17) errors['mobile'] = 'Enter your mobile number with the country code, for example +971 50 123 4567.';
-  if (!plan) errors['plan'] = 'Choose a subscription.';
-  if (plan === COMPLIMENTARY) {
-    if (reasonRaw.length < 20) errors['reason'] = 'Tell us a little more, at least 20 characters.';
-    else if (reasonRaw.length > 2000) errors['reason'] = 'Keep it under 2,000 characters.';
-  }
-  if (Object.keys(errors).length || !plan) return { ok: false, errors };
+  if (reasonRaw.length < 20) errors['reason'] = 'Tell us a little more, at least 20 characters.';
+  else if (reasonRaw.length > 2000) errors['reason'] = 'Keep it under 2,000 characters.';
+  if (Object.keys(errors).length) return { ok: false, errors };
   const raw = body['source'] && typeof body['source'] === 'object' && !Array.isArray(body['source']) ? (body['source'] as Record<string, unknown>) : {};
   const source: Partial<Record<SourceKey, string>> = {};
   for (const k of SOURCE_KEYS) {
     const v = text(raw[k], 200);
     if (v) source[k] = v;
   }
-  return { ok: true, application: { name, email, mobile, plan, reason: plan === COMPLIMENTARY ? reasonRaw : null, source } };
+  return { ok: true, application: { name, email, mobile, reason: reasonRaw, source } };
 }

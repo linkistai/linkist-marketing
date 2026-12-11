@@ -14,7 +14,7 @@ describe('GA4 events for each button on the early access page (D92)', () => {
       [
         'generate_lead', 'uae55_activate_pro', 'uae55_card_claim', 'uae55_closing_claim', 'uae55_full_see_plans', 'uae55_header_claim', 'uae55_watch_card_demo', 'uae55_watch_intel_demo',
         // The post-offer page (D98).
-        'uae55_apply_submit', 'uae55_closed_apply', 'uae55_header_apply', 'uae55_post_apply', 'uae55_post_free', 'uae55_post_plans',
+        'uae55_apply_home', 'uae55_apply_plans', 'uae55_apply_submit', 'uae55_closed_apply', 'uae55_header_apply', 'uae55_post_apply', 'uae55_post_free', 'uae55_post_plans',
       ].sort(),
     );
     for (const n of names) expect(n).toMatch(GA4_EVENT_NAME);
@@ -72,21 +72,21 @@ describe('early access claims (D77, D79)', () => {
   });
 });
 
-describe('the application for complimentary Pro (D98)', () => {
-  const ok = { name: 'Aisha Khan', email: 'Aisha@Example.com', mobile: '+971 50 123 4567', plan: 'pro_complimentary', reason: 'I run a sales team and meet 30 people a week.' };
+describe('the application for complimentary Pro (D98, D99)', () => {
+  const ok = { name: 'Aisha Khan', email: 'Aisha@Example.com', mobile: '+971 50 123 4567', reason: 'I run a sales team and meet 30 people a week.' };
   it('accepts a full application, lowercases the email and keeps the reason', () => {
     const r = readApplication(ok);
-    expect(r.ok && r.application).toMatchObject({ email: 'aisha@example.com', plan: 'pro_complimentary', reason: ok.reason });
+    expect(r.ok && r.application).toMatchObject({ email: 'aisha@example.com', reason: ok.reason });
   });
-  it('asks for the reason only with Pro - Complimentary, and drops it otherwise', () => {
+  it('always asks for the reason, and offers no choice of plan (D99)', () => {
     expect(readApplication({ ...ok, reason: '' })).toEqual({ ok: false, errors: { reason: 'Tell us a little more, at least 20 characters.' } });
-    const r = readApplication({ ...ok, plan: 'teams', reason: '' });
-    expect(r.ok && r.application.reason).toBeNull();
+    const r = readApplication({ ...ok, plan: 'teams' });
+    expect(r.ok && Object.keys(r.application).sort()).toEqual(['email', 'mobile', 'name', 'reason', 'source']);
+    expect(readFileSync('src/components/early-access/ApplyForm.tsx', 'utf8')).not.toMatch(/<select|Preferred Subscription/);
   });
-  it('needs a mobile number with its country code and a known plan', () => {
-    const r = readApplication({ ...ok, mobile: '050 123 4567', plan: 'gold' });
+  it('needs a mobile number with its country code', () => {
+    const r = readApplication({ ...ok, mobile: '050 123 4567' });
     expect(r.ok ? {} : r.errors).toHaveProperty('mobile');
-    expect(r.ok ? {} : r.errors).toHaveProperty('plan');
     expect(readApplication({ ...ok, mobile: '00971501234567' }).ok).toBe(true);
     expect(readApplication({ ...ok, name: 'http://x.example' }).ok).toBe(false);
   });

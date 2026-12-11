@@ -70,7 +70,7 @@ export async function saveApplication(a: Application): Promise<SaveResult> {
     const res = await fetch(`${s.url}/rest/v1/complimentary_applications?select=id`, {
       method: 'POST',
       headers: { ...authHeaders(s.key), 'content-type': 'application/json', prefer: 'return=representation' },
-      body: JSON.stringify({ name: a.name, email: a.email, mobile: a.mobile, preferred_plan: a.plan, reason: a.reason, source: a.source }),
+      body: JSON.stringify({ name: a.name, email: a.email, mobile: a.mobile, preferred_plan: 'pro_complimentary', reason: a.reason, source: a.source }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return { ok: false, reason: `the database answered ${res.status}` };

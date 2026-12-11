@@ -330,11 +330,11 @@ function PostOffer() {
             </a>
             <p className="ea-text mx-auto mt-8 text-muted">
               Alternatively, get started with a{' '}
-              <Link href="/pricing" className="underline underline-offset-4" data-ga4="uae55_post_free">
+              <Link href="/" className="underline underline-offset-4" data-ga4="uae55_post_free">
                 Free account
               </Link>{' '}
               or choose a{' '}
-              <Link href="/pricing#compare" className="underline underline-offset-4" data-ga4="uae55_post_plans">
+              <Link href="/pricing" className="underline underline-offset-4" data-ga4="uae55_post_plans">
                 subscription plan
               </Link>{' '}
               that suits your needs.

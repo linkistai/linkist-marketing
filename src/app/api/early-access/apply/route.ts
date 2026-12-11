@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { markApplicationEmailed, saveApplication, type SaveResult } from '@/lib/claims-db';
-import { planLabel, readApplication, type Application } from '@/lib/early-access';
+import { readApplication, type Application } from '@/lib/early-access';
 import { clientIp, rateLimit, readJsonObject, sendMail, tooMany, verifyTurnstile } from '@/lib/forms';
 
 /**
@@ -22,8 +22,10 @@ function leadText(a: Application, now: Date, saved: SaveResult): string {
     `Name: ${a.name}`,
     `Email: ${a.email}`,
     `Mobile: ${a.mobile}`,
-    `Preferred subscription: ${planLabel(a.plan)}`,
-    ...(a.reason ? ['', 'Why they should be considered:', a.reason, ''] : []),
+    '',
+    'Why they should be considered:',
+    a.reason,
+    '',
     `Applied: ${dubai(now)} (Dubai)`,
     `Came from: ${source.length ? source.join(', ') : 'no tracking tags'}`,
     `Applications database: ${saved.ok ? `saved as Pending Review (row ${saved.id})` : `not saved, ${saved.reason}`}`,
@@ -36,7 +38,7 @@ export async function POST(req: Request) {
   if (!rl.ok) return tooMany(rl.retryAfter);
   const body = await readJsonObject(req);
   if (!body) return NextResponse.json({ error: 'Bad request' }, { status: 400 });
-  if (typeof body['website'] === 'string' && body['website'].trim()) return NextResponse.json({ ok: true, name: '', email: '', plan: 'pro_complimentary' }); // honeypot
+  if (typeof body['website'] === 'string' && body['website'].trim()) return NextResponse.json({ ok: true, name: '', email: '' }); // honeypot
   const read = readApplication(body);
   if (!read.ok) return NextResponse.json({ errors: read.errors }, { status: 422 });
   const ts = await verifyTurnstile(typeof body['turnstile'] === 'string' ? body['turnstile'].slice(0, 4000) : '', ip);
@@ -47,12 +49,12 @@ export async function POST(req: Request) {
   const saved = await saveApplication(a);
   const lead = await sendMail({
     to: process.env['LEAD_TO'],
-    subject: `[linkist website] ${planLabel(a.plan)} application: ${a.name}`,
+    subject: `[linkist website] complimentary Pro application: ${a.name}`,
     text: leadText(a, now, saved),
     replyTo: a.email,
   });
   const review = !lead.ok && lead.status === 503 && process.env['VERCEL_ENV'] !== 'production';
   if (!lead.ok && !saved.ok && !review) return NextResponse.json({ error: 'Your application could not be sent. Please try again in a minute.' }, { status: 502 });
   if (saved.ok) await markApplicationEmailed(saved.id, lead.ok);
-  return NextResponse.json({ ok: true, name: a.name, email: a.email, plan: a.plan });
+  return NextResponse.json({ ok: true, name: a.name, email: a.email });
 }

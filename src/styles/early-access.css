@@ -155,9 +155,12 @@
     max-width: 640px;
     margin-inline: auto;
   }
-  .ea-select {
-    appearance: auto;
-    cursor: pointer;
+  .ea-apply__other {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--color-surface);
+    font-size: 14px;
+    line-height: 1.5;
   }
   .ea-textarea {
     min-height: 120px;
