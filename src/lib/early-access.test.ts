@@ -1,17 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LANDING_PATHS } from '@/components/SiteChrome';
-import { activationUrl, closedState, readClaim } from './early-access';
+import { activationUrl, closedState, readApplication, readClaim } from './early-access';
 import { GA4_EVENT_NAME } from './tracking';
 
 describe('GA4 events for each button on the early access page (D92)', () => {
   const page = readFileSync('src/app/early-access/page.tsx', 'utf8');
-  const form = readFileSync('src/components/early-access/ClaimForm.tsx', 'utf8');
+  const form = readFileSync('src/components/early-access/ClaimForm.tsx', 'utf8') + readFileSync('src/components/early-access/ApplyForm.tsx', 'utf8');
   const names = [...`${page}\n${form}`.matchAll(/data-ga4="([^"]+)"|event: '(uae55_[a-z0-9_]+)'|ga4Event\('([A-Za-z0-9_]+)'/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? '');
 
   it('gives every button its own GA4 event, each a name GA4 accepts', () => {
     expect([...new Set(names)].sort()).toEqual(
-      ['generate_lead', 'uae55_activate_pro', 'uae55_card_claim', 'uae55_closing_claim', 'uae55_full_see_plans', 'uae55_header_claim', 'uae55_watch_card_demo', 'uae55_watch_intel_demo'].sort(),
+      [
+        'generate_lead', 'uae55_activate_pro', 'uae55_card_claim', 'uae55_closing_claim', 'uae55_full_see_plans', 'uae55_header_claim', 'uae55_watch_card_demo', 'uae55_watch_intel_demo',
+        // The post-offer page (D98).
+        'uae55_apply_submit', 'uae55_closed_apply', 'uae55_header_apply', 'uae55_post_apply', 'uae55_post_free', 'uae55_post_plans',
+      ].sort(),
     );
     for (const n of names) expect(n).toMatch(GA4_EVENT_NAME);
   });
@@ -57,11 +61,34 @@ describe('early access claims (D77, D79)', () => {
     expect(readClaim({ name: ' ', email: 'not-an-email' })).toEqual({ ok: false, errors: { name: 'Enter your name.', email: 'Enter a valid email address.' } });
   });
 
-  it('stays open until the end of 31 December 2026 in Dubai, unless the places are marked as taken', () => {
+  it('stays open until 5 PM UAE time on 11 December 2026 (D98), unless the places are marked as taken', () => {
+    const closed = { state: 'closed', title: 'Our launch offer closed at 5 PM UAE time on 11 December 2026.', text: 'You can still apply for complimentary Pro.' };
     expect(closedState(new Date('2026-11-17T10:00:00+04:00'), undefined)).toBeNull();
-    expect(closedState(new Date('2026-12-31T23:59:00+04:00'), '')).toBeNull();
-    expect(closedState(new Date('2027-01-01T00:00:01+04:00'), undefined)).toEqual({ state: 'closed', title: 'Early access sign-up closed on 31 December 2026.' });
+    expect(closedState(new Date('2026-12-11T16:59:59+04:00'), '')).toBeNull();
+    expect(closedState(new Date('2026-12-11T17:00:00+04:00'), undefined)).toEqual(closed);
+    expect(closedState(new Date('2026-12-11T13:00:00Z'), undefined)).toEqual(closed);
+    expect(closedState(new Date('2027-01-01T00:00:01+04:00'), '1')).toEqual(closed);
     expect(closedState(new Date('2026-11-20T10:00:00+04:00'), '1')).toEqual({ state: 'full', title: 'All Founding Member places have been claimed.', text: 'You can still try Linkist Pro.' });
+  });
+});
+
+describe('the application for complimentary Pro (D98)', () => {
+  const ok = { name: 'Aisha Khan', email: 'Aisha@Example.com', mobile: '+971 50 123 4567', plan: 'pro_complimentary', reason: 'I run a sales team and meet 30 people a week.' };
+  it('accepts a full application, lowercases the email and keeps the reason', () => {
+    const r = readApplication(ok);
+    expect(r.ok && r.application).toMatchObject({ email: 'aisha@example.com', plan: 'pro_complimentary', reason: ok.reason });
+  });
+  it('asks for the reason only with Pro - Complimentary, and drops it otherwise', () => {
+    expect(readApplication({ ...ok, reason: '' })).toEqual({ ok: false, errors: { reason: 'Tell us a little more, at least 20 characters.' } });
+    const r = readApplication({ ...ok, plan: 'teams', reason: '' });
+    expect(r.ok && r.application.reason).toBeNull();
+  });
+  it('needs a mobile number with its country code and a known plan', () => {
+    const r = readApplication({ ...ok, mobile: '050 123 4567', plan: 'gold' });
+    expect(r.ok ? {} : r.errors).toHaveProperty('mobile');
+    expect(r.ok ? {} : r.errors).toHaveProperty('plan');
+    expect(readApplication({ ...ok, mobile: '00971501234567' }).ok).toBe(true);
+    expect(readApplication({ ...ok, name: 'http://x.example' }).ok).toBe(false);
   });
 });
 

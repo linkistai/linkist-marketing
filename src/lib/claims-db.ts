@@ -1,4 +1,4 @@
-import type { Claim } from '@/lib/early-access';
+import type { Application, Claim } from '@/lib/early-access';
 
 /**
  * Early access claims in Linkist's Supabase project (owner, 27 November 2026, D90). The website's server saves each
@@ -51,6 +51,46 @@ export async function markEmailed(id: number, emails: { readonly lead: boolean; 
       method: 'PATCH',
       headers: { ...authHeaders(s.key), 'content-type': 'application/json', prefer: 'return=minimal' },
       body: JSON.stringify({ lead_emailed: emails.lead, welcome_emailed: emails.welcome }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Applications for complimentary Pro from the post-offer page (D98), one row each, saved as pending_review in
+ * complimentary_applications (docs/complimentary-applications.sql). The team reviews them in the Table Editor.
+ */
+export async function saveApplication(a: Application): Promise<SaveResult> {
+  const s = settings();
+  if (!s) return { ok: false, reason: 'the database is not set up' };
+  try {
+    const res = await fetch(`${s.url}/rest/v1/complimentary_applications?select=id`, {
+      method: 'POST',
+      headers: { ...authHeaders(s.key), 'content-type': 'application/json', prefer: 'return=representation' },
+      body: JSON.stringify({ name: a.name, email: a.email, mobile: a.mobile, preferred_plan: a.plan, reason: a.reason, source: a.source }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false, reason: `the database answered ${res.status}` };
+    const rows: unknown = await res.json();
+    const id = Array.isArray(rows) ? (rows[0] as { id?: unknown } | undefined)?.id : undefined;
+    return typeof id === 'number' && Number.isSafeInteger(id) ? { ok: true, id } : { ok: false, reason: 'the database returned no row' };
+  } catch {
+    return { ok: false, reason: 'the database did not answer' };
+  }
+}
+
+/** Records on the application's row whether it reached the team's inbox. */
+export async function markApplicationEmailed(id: number, lead: boolean): Promise<boolean> {
+  const s = settings();
+  if (!s) return false;
+  try {
+    const res = await fetch(`${s.url}/rest/v1/complimentary_applications?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { ...authHeaders(s.key), 'content-type': 'application/json', prefer: 'return=minimal' },
+      body: JSON.stringify({ lead_emailed: lead }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     return res.ok;

@@ -85,7 +85,7 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
         <>
           {/* The card's words follow the owner's mockup (26 November 2026, D83). */}
           <h2 className="ea-claim__title">Claim your Founding Member place</h2>
-          <p className="mt-1.5 text-sm text-muted">Places are limited. Claim by 31 December 2026 or before all places are taken.</p>
+          <p className="mt-1.5 text-sm text-muted">Places are limited. Claim by 11 December 2026, 5 PM UAE time.</p>
           {/* method="post" keeps names and emails out of the address bar if the page's script has not loaded yet. */}
           <form onSubmit={onSubmit} method="post" className="mt-5 flex flex-col gap-4" noValidate>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
@@ -159,6 +159,12 @@ function ClosedCard({ closed }: { closed: Closed }) {
     <>
       <h2 className="ea-claim__title">{closed.title}</h2>
       {closed.text ? <p className="mt-2 text-[15px] text-muted">{closed.text}</p> : null}
+      {closed.state === 'closed' ? (
+        // A page opened before 5 PM on 11 December 2026: reloading shows the post-offer page and its application (D98).
+        <a href="/early-access#apply" className="btn btn--primary mt-5 w-full" data-ga4="uae55_closed_apply">
+          Apply for Complimentary Pro
+        </a>
+      ) : null}
       {closed.state === 'full' ? (
         <a href={J.early_access_full_see_plans} {...cta(J.early_access_full_see_plans, 'btn btn--primary mt-5 w-full')} data-ga4="uae55_full_see_plans">
           See Pro plans

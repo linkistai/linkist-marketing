@@ -141,6 +141,30 @@
     color: var(--color-bad);
   }
 
+  /* The post-offer page (D98): centred copy, then the application card on its own row. */
+  .ea-post__thanks {
+    font-size: var(--lede);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+  .ea-post .ea-lede,
+  .ea-post .ea-text {
+    margin-inline: auto;
+  }
+  .ea-apply-wrap {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .ea-select {
+    appearance: auto;
+    cursor: pointer;
+  }
+  .ea-textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
   /* Sections */
   .ea-section {
     padding-block: clamp(56px, 6vw, 88px);

@@ -1,22 +1,28 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { MessageCircle, Play, Star, Zap, type LucideIcon } from 'lucide-react';
 import { CookieChoicesLink } from '@/components/CookieChoicesLink';
+import { ApplyForm } from '@/components/early-access/ApplyForm';
 import { ClaimForm } from '@/components/early-access/ClaimForm';
 import { ClickEvents } from '@/components/early-access/ClickEvents';
 import { closedState } from '@/lib/early-access';
 import { COMPANY, pageMeta } from '@/lib/site';
 
-export const metadata: Metadata = pageMeta(
-  'Get early access',
-  'To mark the UAE’s 55th National Day, we’re giving professionals in the UAE early access and the chance to help shape Linkist.',
-  '/early-access',
-  { image: '/og/early-access.png' },
-);
+const closedNow = () => closedState(new Date(), process.env['EARLY_ACCESS_CLOSED']);
 
-/** Rebuilt every ten minutes, so the claim card turns to "closed" by itself after 31 December 2026 (Dubai). */
-export const revalidate = 600;
+export function generateMetadata(): Metadata {
+  return closedNow()
+    ? pageMeta('Our launch offer has ended', 'Linkist’s complimentary one-year Pro offer closed at 5 PM UAE time on 11 December 2026. Apply for special consideration.', '/early-access', { image: '/og/early-access.png' })
+    : pageMeta('Get early access', 'To mark the UAE’s 55th National Day, we’re giving professionals in the UAE early access and the chance to help shape Linkist.', '/early-access', { image: '/og/early-access.png' });
+}
+
+/**
+ * Rendered on every request, so the page turns into the post-offer page at 5 PM UAE time on 11 December 2026
+ * (D98) to the second, with no rebuild. A claim sent from a page opened before then is refused by the API.
+ */
+export const dynamic = 'force-dynamic';
 
 /**
  * The UAE 55 early access page, word for word and section for section from Linkist's "Early Access
@@ -51,7 +57,7 @@ const TERMS = [
   'After 12 months, Pro continues at AED 400 (USD 100) a year only if you add a card. Otherwise your account moves to the free Essential plan. We’ll remind you first.',
   'For professionals based in the UAE only.',
   'Places are limited, one per person.',
-  'Claim by 31 December 2026, 23:59 Dubai time.',
+  'Claim by 11 December 2026, 5 PM UAE time.',
   'The feedback survey 2 weeks after you join is a request, not a condition of the offer.',
 ] as const;
 
@@ -103,20 +109,17 @@ const DEMOS = [
 ] as const;
 
 export default function EarlyAccessPage() {
+  const closed = closedNow();
+  if (closed) return <PostOffer />;
   return (
     <div className="ea">
       {/* Each marked button goes to GA4 as its own event, counted by the link that brought the visitor (D92). */}
       <ClickEvents />
-      <header className="ea-top">
-        <div className="container ea-top__inner">
-          <Link href="/">
-            <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} priority className="h-[30px] w-auto sm:h-[34px]" />
-          </Link>
-          <a href="#claim" className="btn btn--ghost btn--sm ea-top__cta" data-ga4="uae55_header_claim">
-            Claim my year of Pro
-          </a>
-        </div>
-      </header>
+      <Top>
+        <a href="#claim" className="btn btn--ghost btn--sm ea-top__cta" data-ga4="uae55_header_claim">
+          Claim my year of Pro
+        </a>
+      </Top>
 
       <section className="ea-hero">
         <HeroLines />
@@ -137,7 +140,7 @@ export default function EarlyAccessPage() {
               No payment details required.
             </p>
           </div>
-          <ClaimForm closed={closedState(new Date(), process.env['EARLY_ACCESS_CLOSED'])} />
+          <ClaimForm closed={closed} />
         </div>
       </section>
 
@@ -273,7 +276,7 @@ export default function EarlyAccessPage() {
       <section className="ea-section ea-final">
         <div className="container text-center">
           <h2 className="ea-h2 mx-auto max-w-[19ch]">Claim your year of Linkist Pro</h2>
-          <p className="ea-text mx-auto mt-4 text-muted">Open until 31 December 2026, or until all places are taken.</p>
+          <p className="ea-text mx-auto mt-4 text-muted">Open until 5 PM UAE time on 11 December 2026.</p>
           <a href="#claim" className="btn btn--primary mt-7" data-ga4="uae55_closing_claim">
             Claim my year of Pro
           </a>
@@ -293,24 +296,97 @@ export default function EarlyAccessPage() {
         </div>
       </section>
 
-      <footer className="ea-foot">
-        <div className="container ea-foot__inner">
-          <Link href="/" className="ea-foot__logo">
-            <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} className="h-[26px] w-auto" />
-          </Link>
-          <nav aria-label="Legal" className="ea-foot__links">
-            <Link href="/legal/privacy" className="underline">
-              Privacy policy
-            </Link>
-            <Link href="/legal/terms" className="underline">
-              Terms
-            </Link>
-            <CookieChoicesLink />
-          </nav>
-          <p className="ea-foot__company">Linkist by {COMPANY}</p>
-        </div>
-      </footer>
+      <Foot />
     </div>
+  );
+}
+
+/**
+ * The page from 5 PM UAE time on 11 December 2026 (the owner's "09 Post-offer landing page", D98): the offer has
+ * ended, and anyone who missed it can apply for special consideration on this page. No link here goes to the app.
+ */
+function PostOffer() {
+  return (
+    <div className="ea">
+      <ClickEvents />
+      <Top>
+        <a href="#apply" className="btn btn--ghost btn--sm ea-top__cta" data-ga4="uae55_header_apply">
+          Apply for Complimentary Pro
+        </a>
+      </Top>
+      <section className="ea-hero ea-post">
+        <HeroLines />
+        <div className="container">
+          <div className="ea-narrow text-center">
+            <h1 className="ea-h1">Our Exclusive Launch Offer Has Ended!</h1>
+            <p className="ea-post__thanks mt-6">Thank you for the overwhelming response!</p>
+            <p className="ea-lede mx-auto mt-4">
+              Following the launch of Linkist during GITEX, our complimentary one-year Pro subscription offer worth <span className="whitespace-nowrap">AED 400</span> officially closed at 5 PM UAE time on 11 December 2026.
+            </p>
+            <h2 className="ea-h2 mt-12">Missed the offer?</h2>
+            <p className="ea-lede mx-auto mt-4">If you believe you should still be considered for a complimentary one-year Linkist Pro subscription, submit an application for special consideration. All applications are subject to individual review and approval.</p>
+            <a href="#apply" className="btn btn--primary mt-8" data-ga4="uae55_post_apply">
+              Apply for Complimentary Pro
+            </a>
+            <p className="ea-text mx-auto mt-8 text-muted">
+              Alternatively, get started with a{' '}
+              <Link href="/pricing" className="underline underline-offset-4" data-ga4="uae55_post_free">
+                Free account
+              </Link>{' '}
+              or choose a{' '}
+              <Link href="/pricing#compare" className="underline underline-offset-4" data-ga4="uae55_post_plans">
+                subscription plan
+              </Link>{' '}
+              that suits your needs.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section className="ea-section ea-lifted">
+        <div className="container">
+          <div className="ea-apply-wrap">
+            <ApplyForm />
+          </div>
+        </div>
+      </section>
+      <Foot />
+    </div>
+  );
+}
+
+/** The page's short header: the logo, and the button the page passes in. */
+function Top({ children }: { children: ReactNode }) {
+  return (
+    <header className="ea-top">
+      <div className="container ea-top__inner">
+        <Link href="/">
+          <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} priority className="h-[30px] w-auto sm:h-[34px]" />
+        </Link>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+function Foot() {
+  return (
+    <footer className="ea-foot">
+      <div className="container ea-foot__inner">
+        <Link href="/" className="ea-foot__logo">
+          <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} className="h-[26px] w-auto" />
+        </Link>
+        <nav aria-label="Legal" className="ea-foot__links">
+          <Link href="/legal/privacy" className="underline">
+            Privacy policy
+          </Link>
+          <Link href="/legal/terms" className="underline">
+            Terms
+          </Link>
+          <CookieChoicesLink />
+        </nav>
+        <p className="ea-foot__company">Linkist by {COMPANY}</p>
+      </div>
+    </footer>
   );
 }
 
