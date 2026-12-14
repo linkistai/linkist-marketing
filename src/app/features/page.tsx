@@ -29,7 +29,7 @@ export default function FeaturesHub() {
         eyebrow="Features"
         title={
           <>
-            Simple to use. <span className="em-coral">Smarter underneath.</span>
+            Easy to use. <span className="em-coral">Intelligent by design.</span>
           </>
         }
         lede="5 families of capability behind the three-stage journey. Pick one to see it on screen."

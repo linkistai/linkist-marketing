@@ -116,7 +116,7 @@ export default function HomePage() {
             center
             title={
               <>
-                Simple to use. <span className="em-coral">Smarter underneath.</span> <span role="img" aria-label="AI-assisted" className="ai-diamond" />
+                Easy to use. <span className="em-coral">Intelligent by design.</span> <span role="img" aria-label="AI-assisted" className="ai-diamond" />
               </>
             }
             lede="The capabilities behind the three-stage journey, shown with example figures."
