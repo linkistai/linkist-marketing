@@ -37,7 +37,9 @@
 
 .xp-panel {
   border-radius: calc(var(--radius-2xl) - 1px);
-  padding: clamp(20px, 4vw, 36px) clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px);
+  /* A wider left margin than right (owner, 14 December 2026): at least 44px, so the text clears the 48px handle
+     when it rests on the left edge. Both panels share it, so the rows still line up. */
+  padding: clamp(20px, 4vw, 36px) clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px) clamp(44px, 7vw, 64px);
   height: 100%;
 }
 .xp-panel--with {
