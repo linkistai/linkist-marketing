@@ -19,6 +19,7 @@ export const ROUTES: readonly string[] = [
   '/pricing',
   '/teams',
   '/early-access',
+  '/experience',
   '/blogs',
   ...getPosts().map((p) => `/blogs/${p.slug}`),
   '/help',

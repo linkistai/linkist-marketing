@@ -1,0 +1,184 @@
+/* The Linkist experience page (/experience, D101): a before-and-after slider. The "With Linkist" panel lies
+   underneath, dark; the "Without Linkist" panel sits on top, light, with its pains struck through, cut off at
+   the handle (--xp-pos, 0 to 100%). */
+.xp {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+.xp-frame {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.xp-top {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--xp-pos)) 0 0);
+}
+.xp-frame--glide .xp-top {
+  transition: clip-path 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.xp-frame--glide .xp-divider,
+.xp-frame--glide .xp-handle {
+  transition: left 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-frame--glide .xp-top,
+  .xp-frame--glide .xp-divider,
+  .xp-frame--glide .xp-handle {
+    transition: none;
+  }
+}
+
+.xp-panel {
+  border-radius: calc(var(--radius-2xl) - 1px);
+  padding: clamp(20px, 4vw, 36px) clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px);
+  height: 100%;
+}
+.xp-panel--with {
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(163, 22, 45, 0.28), transparent 70%),
+    var(--brand-charcoal);
+  color: var(--brand-paper);
+}
+.xp-panel--without {
+  background: #ececec;
+  color: #2b2b2b;
+}
+
+.xp-head {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: clamp(19px, 2.4vw, 26px);
+  letter-spacing: var(--tracking-tight);
+  padding-bottom: 14px;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: rgba(127, 127, 127, 0.35);
+}
+.xp-panel--with .xp-head {
+  text-align: right;
+}
+
+/* Each cell holds both texts in one grid area; the other panel's text is invisible, so heights match. */
+.xp-stack {
+  display: grid;
+}
+.xp-stack > * {
+  grid-area: 1 / 1;
+}
+.xp-ghost {
+  visibility: hidden;
+}
+
+.xp-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.xp-row {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+.xp-row:last-child {
+  border-bottom: 0;
+}
+.xp-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 3px;
+}
+.xp-text {
+  font-size: clamp(15px, 1.7vw, 17px);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+.xp-panel--without .xp-text:not(.xp-ghost) {
+  text-decoration: line-through;
+  text-decoration-color: var(--brand-red-bright);
+  text-decoration-thickness: 1.5px;
+  color: #555;
+}
+
+.xp-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--xp-pos);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--brand-red-bright);
+  pointer-events: none;
+}
+.xp-handle {
+  position: absolute;
+  top: 50%;
+  left: var(--xp-pos);
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  border-radius: 50%;
+  background: var(--brand-red-bright);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(212, 26, 56, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.9);
+  cursor: grab;
+  touch-action: none;
+}
+.xp-handle:active {
+  cursor: grabbing;
+}
+.xp-handle:focus-visible {
+  outline: 3px solid var(--brand-coral-soft);
+  outline-offset: 4px;
+}
+
+.xp-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+.xp-btn {
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 9px 16px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-body);
+  background: transparent;
+  transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+}
+.xp-btn:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.xp-btn.is-on {
+  background: var(--brand-paper);
+  border-color: var(--brand-paper);
+  color: #111;
+}
+.xp-btn--with.is-on {
+  background: var(--brand-red-bright);
+  border-color: var(--brand-red-bright);
+  color: #fff;
+}
+.xp-btn:focus-visible {
+  outline: 3px solid var(--brand-coral-soft);
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .xp-btn {
+    padding: 8px 11px;
+    font-size: var(--text-sm);
+  }
+}
