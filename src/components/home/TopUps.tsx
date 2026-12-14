@@ -36,7 +36,7 @@ export function TopUps({ plans }: { plans: PlansData }) {
         })}
       </ul>
       <p className="mt-[22px] max-w-[760px] text-xs leading-normal text-muted">
-        {TOPUP_NOTE ? `${TOPUP_NOTE} ` : ''}Credits are valid for one year. Top-ups are bought in the billing hub at prm.linkist.ai.
+        {TOPUP_NOTE || 'Credits are valid for one year.'} Top-ups are bought in the billing hub at prm.linkist.ai.
       </p>
     </div>
   );

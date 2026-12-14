@@ -61,8 +61,8 @@ export const UPCOMING_LINK: Readonly<Record<string, { href: string; label: strin
   enterprise: { href: '/contact', label: 'Talk to us' },
 };
 
-/** The explanation line for AI credits and top-up packs. Linkist supplies the wording (14 December 2026); empty, nothing shows. */
-export const TOPUP_NOTE = '';
+/** The explanation line for AI credits and top-up packs, in Linkist's own words (owner, 14 December 2026, D103). */
+export const TOPUP_NOTE = "AI credits power Linkist's AI features. Your plan includes a monthly allowance; if you need more, top up with a pack. Credits stay valid for one year from purchase.";
 
 export type Material = 'pvc' | 'wood' | 'metal';
 export const MATERIALS: readonly { key: Material; name: string }[] = [
