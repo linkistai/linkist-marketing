@@ -52,12 +52,12 @@ export const FEATURES: readonly FeaturePage[] = [
     scene: { src: '/assets/gen/hero-tap.webp', alt: 'A hand tapping a Linkist NFC card on a phone' },
     chips: [
       { label: 'Ways to capture', value: '6' },
-      { label: 'Card scans on Pro', value: 'Unlimited' },
+      { label: 'Card scans on Pro', value: '{{value:ocr_scans:pro}}' },
       { label: 'Import formats', value: 'Phone, CSV, VCF' },
     ],
     tabs: [
       { key: 'tap', title: 'NFC tap and QR', body: 'Tap a Linkist NFC card to a phone, or show your QR code. The other person gets your live profile and you keep the meeting.', screen: 'v12-shareready', kind: 'phone', alt: 'Share Contact screen' },
-      { key: 'scan', title: 'Card scan', body: 'Point the camera at a paper business card and it becomes a contact record. 5 a month on Essential, 20 on Enhanced, unlimited on Pro.', screen: 'v6-scan', kind: 'phone', alt: 'Card scan screen' },
+      { key: 'scan', title: 'Card scan', body: 'Point the camera at a paper business card and it becomes a contact record. Scans included: {{feature:ocr_scans}}.', screen: 'v6-scan', kind: 'phone', alt: 'Card scan screen' },
       { key: 'import', title: 'Import and add', body: 'Bring your phone contacts, a CSV or a VCF file, or add a person by hand. From Enhanced, notes and tags keep the context with them.', screen: 'v6-quickadd', kind: 'phone', alt: 'Contact import screen' },
       { key: 'enrich', title: 'AI Enrichment', body: 'An incomplete record gets its missing professional details filled in. You see what was added and can change it.', screen: 'v6-enrich', kind: 'phone', alt: 'AI Enrichment on a contact record', plan: 'Pro' },
     ],
@@ -174,8 +174,8 @@ export const FEATURES: readonly FeaturePage[] = [
     heroAlt: 'Contacts with network health and exchanges',
     scene: { src: '/assets/gen/uc-leave.webp', alt: 'A person leaving an office carrying a box of belongings' },
     chips: [
-      { label: 'Minimum', value: '5 users' },
-      { label: 'Per user', value: 'AED 20 ($5) a month' },
+      { label: 'Availability', value: '{{status:team}}' },
+      { label: 'Minimum', value: '{{min:team}} users' },
       { label: 'Includes', value: 'Everything in Pro' },
     ],
     tabs: [

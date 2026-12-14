@@ -1,10 +1,11 @@
 import { CHANNELS } from '@/content/community';
 import { SUPPORT } from '@/content/company';
-import { CARD_TIERS, MATERIALS, PLANS } from '@/content/plans';
+import { CARD_TIERS, MATERIALS } from '@/content/plans';
+import type { PlansData } from '@/lib/console-plans';
 import { COMPANY, SITE_URL, absoluteAsset } from '@/lib/site';
 
 /** Organization (with the published channels and support address), WebSite, SoftwareApplication with one offer per plan in USD, and a Product per card tier with an offer per material. */
-export function HomeJsonLd() {
+export function HomeJsonLd({ plans }: { plans: PlansData }) {
   const data = [
     {
       '@context': 'https://schema.org',
@@ -34,7 +35,10 @@ export function HomeJsonLd() {
       operatingSystem: 'Web',
       url: SITE_URL,
       description: 'A Personal Relationship Manager that captures the people you meet, remembers the context, and tells you what to do next.',
-      offers: PLANS.map((p) => ({ '@type': 'Offer', name: `Linkist PRM ${p.name}`, price: p.monthly.toFixed(2), priceCurrency: 'USD', category: 'subscription', url: `${SITE_URL}/pricing` })),
+      // Live plans only, at the price the console publishes: monthly, or yearly for an annual-only plan (D102).
+      offers: plans.plans
+        .filter((p) => p.status === 'live' && p.price)
+        .map((p) => ({ '@type': 'Offer', name: `Linkist PRM ${p.name}`, price: (p.price!.USD.monthly ?? p.price!.USD.yearly ?? 0).toFixed(2), priceCurrency: 'USD', category: 'subscription', url: `${SITE_URL}/pricing` })),
     },
     ...CARD_TIERS.map((t) => ({
       '@context': 'https://schema.org',

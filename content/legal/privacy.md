@@ -4,16 +4,15 @@
   "title": "Privacy Policy",
   "summary": "What personal data Linkist collects and where it comes from, why it is used, your choices, AI, who it is shared with, how long it is kept, and your rights, for every plan, Card, Visitor and person saved as a contact.",
   "status": "published",
-  "version": "1.4",
-  "effective": "2026-11-23",
-  "updated": "2026-11-23",
-  "supplied": "Linkist Admin Console at prm.linkist.ai, global legal set, policy version 1.4, read through its resolveLegalDocuments function",
-  "imported": "2026-12-08"
+  "version": "2.0",
+  "effective": "2026-12-11",
+  "updated": "2026-12-11",
+  "supplied": "Linkist Admin Console at prm.linkist.ai, fallback legal set, policy version 2.0, read through its resolveLegalDocuments function",
+  "imported": "2026-12-14"
 }
 ---
 
-Version 1.4. 
-Effective date: 23 November 2026
+Version 1.6   I   Effective date: 23 November 2026
 
 ## About this policy
 
@@ -92,7 +91,10 @@ Service messages are not marketing. We send them when needed to run or secure yo
 
 AI features are off until you switch them on. When on, they may add public business information to contacts, summarise, score and suggest. Each result shows how confident it is and why. Less certain results are saved only if you accept them. We do not use AI to make decisions that have legal or similarly serious effects on people; any scoring is there to help you prioritise, and you decide what to do. Information about companies may be reused for all users; information about individuals is not. We do not let our AI providers use your data to train their own general AI models. Anyone can ask us not to add AI information about them (section P7).
 
-**Which AI providers receive your data.** When you use an AI feature, the data the feature needs is sent to one of the following third-party AI providers: OpenAI; Anthropic; Google; and [Microsoft or Amazon Web Services: confirm which]. The data sent depends on the feature and can include business card images and the text read from them, contact details, notes, tags and interaction history, and public business information about companies. Messages between users are [not] sent to AI providers. Before any of your data is sent to an AI provider, the app explains what is sent and to whom, and asks for your explicit permission. You can withdraw that permission at any time in Settings > Privacy, after which no further data is sent to AI providers. If we add an AI provider not named here, we will update this policy and ask for your permission again before sending it your data.
+**Which AI providers receive your data.** When you use an AI feature, the data the feature needs is sent to one of the following third-party AI providers: OpenAI; Anthropic; Google; and [Microsoft or Amazon Web Services: confirm which]. The data sent depends on the feature and can include business card images and the text read from them, contact details, notes, tags and interaction history, and public business information about companies. Messages between users are [not] sent to AI providers. Before any of your data is sent to an AI provider, the app explains what is sent and to whom, and asks for your explicit permission. You can withdraw that permission at any time in Settings > Privacy, after which no further data is sent to AI providers. If we add an AI provider not named here, we will update this policy and ask for your permission again before sending it your data.**Scanning your own card when you create an account.** When you set up your account, you can scan or upload your own business card or a QR code instead of typing your details. If you allow AI features, we send the image or the page linked from the QR code to an AI provider (as listed in this section), only to read your details and fill in the set-up page. You check and correct every detail before your account is created. A card photo is kept in private storage, is never attached to your account or any other record, and is never shown to anyone. Only our systems can open it, through a link that expires after five minutes. These photos are not deleted. Job title, company, work email, work phone, website and social links read from your card are kept privately to fill in your first card. They are deleted once your first card is created, and in any case after 30 days.
+
+\
+If you scan on the Linkist website before your account exists, what is read from your card or QR code, including your name, email and mobile number, is kept privately for up to 24 hours to fill in your account details, then deleted. It is removed as soon as it is used.
 
 ## P7. If someone saved your details in Linkist
 

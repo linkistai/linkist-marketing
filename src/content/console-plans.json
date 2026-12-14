@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 2,
+  "publishedAt": "2026-12-10T08:39:29.626Z",
+  "plans": [
+    {
+      "key": "essential",
+      "name": "Essential",
+      "status": "live",
+      "order": 1,
+      "perUser": false,
+      "inComparison": true,
+      "minUsers": null,
+      "price": {
+        "USD": {
+          "monthly": 0,
+          "yearly": 0
+        },
+        "AED": {
+          "monthly": 0,
+          "yearly": 0
+        },
+        "INR": {
+          "monthly": 0,
+          "yearly": 0
+        }
+      }
+    },
+    {
+      "key": "enhanced",
+      "name": "Enhanced",
+      "status": "live",
+      "order": 2,
+      "perUser": false,
+      "inComparison": true,
+      "minUsers": null,
+      "price": {
+        "USD": {
+          "monthly": null,
+          "yearly": 20
+        },
+        "AED": {
+          "monthly": null,
+          "yearly": 80
+        },
+        "INR": {
+          "monthly": null,
+          "yearly": 2000
+        }
+      }
+    },
+    {
+      "key": "pro",
+      "name": "Pro",
+      "status": "live",
+      "order": 3,
+      "perUser": false,
+      "inComparison": true,
+      "minUsers": null,
+      "price": {
+        "USD": {
+          "monthly": 10,
+          "yearly": 100
+        },
+        "AED": {
+          "monthly": 40,
+          "yearly": 400
+        },
+        "INR": {
+          "monthly": 599,
+          "yearly": 5999
+        }
+      }
+    },
+    {
+      "key": "team",
+      "name": "Teams",
+      "status": "upcoming",
+      "order": 4,
+      "perUser": true,
+      "inComparison": false,
+      "minUsers": 5,
+      "price": null
+    },
+    {
+      "key": "enterprise",
+      "name": "Enterprise",
+      "status": "upcoming",
+      "order": 5,
+      "perUser": true,
+      "inComparison": false,
+      "minUsers": null,
+      "price": null
+    }
+  ],
+  "featureGroups": [
+    {
+      "key": "profile_and_sharing",
+      "label": "Profile and sharing",
+      "order": 1
+    },
+    {
+      "key": "contacts",
+      "label": "Contacts",
+      "order": 2
+    },
+    {
+      "key": "relationship_intelligence",
+      "label": "Relationship intelligence",
+      "order": 3
+    }
+  ],
+  "features": [
+    {
+      "key": "text_1631a5",
+      "group": "profile_and_sharing",
+      "order": 1,
+      "label": "Digital business card with photo",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "yes"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "personal_url",
+      "group": "profile_and_sharing",
+      "order": 2,
+      "label": "Personal URL",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "yes"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "personal_cards",
+      "group": "profile_and_sharing",
+      "order": 3,
+      "label": "Personal Profile",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        },
+        "pro": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        },
+        "team": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        },
+        "enterprise": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        }
+      }
+    },
+    {
+      "key": "business_cards",
+      "group": "profile_and_sharing",
+      "order": 4,
+      "label": "Business Profiles",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 2,
+          "per": null
+        },
+        "pro": {
+          "type": "limit",
+          "value": 4,
+          "per": null
+        },
+        "team": {
+          "type": "limit",
+          "value": 4,
+          "per": null
+        },
+        "enterprise": {
+          "type": "limit",
+          "value": 4,
+          "per": null
+        }
+      }
+    },
+    {
+      "key": "verified_tick",
+      "group": "profile_and_sharing",
+      "order": 5,
+      "label": "Verified tick",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "card_templates",
+      "group": "profile_and_sharing",
+      "order": 6,
+      "label": "Card templates",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "limit",
+          "value": 3,
+          "per": null
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 9,
+          "per": null
+        },
+        "pro": {
+          "type": "limit",
+          "value": 9,
+          "per": null
+        },
+        "team": {
+          "type": "limit",
+          "value": 9,
+          "per": null
+        },
+        "enterprise": {
+          "type": "limit",
+          "value": 9,
+          "per": null
+        }
+      }
+    },
+    {
+      "key": "custom_card_color",
+      "group": "profile_and_sharing",
+      "order": 7,
+      "label": "Custom card colours and design (built-in)",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "no"
+        },
+        "enterprise": {
+          "type": "no"
+        }
+      }
+    },
+    {
+      "key": "ocr_scans",
+      "group": "contacts",
+      "order": 8,
+      "label": "Business card scans",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "limit",
+          "value": 5,
+          "per": "month"
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 20,
+          "per": "month"
+        },
+        "pro": {
+          "type": "limit",
+          "value": 1000,
+          "per": "month"
+        },
+        "team": {
+          "type": "limit",
+          "value": 1000,
+          "per": "month"
+        },
+        "enterprise": {
+          "type": "unlimited"
+        }
+      }
+    },
+    {
+      "key": "notes_tags",
+      "group": "contacts",
+      "order": 9,
+      "label": "Notes and tags",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "yes"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "save_address_book",
+      "group": "contacts",
+      "order": 10,
+      "label": "Save to address book",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "yes"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "export_contacts",
+      "group": "contacts",
+      "order": 11,
+      "label": "Export Contacts",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "yes"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "monthly_tokens",
+      "group": "relationship_intelligence",
+      "order": 12,
+      "label": "AI Credits",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 200,
+          "per": "month"
+        },
+        "pro": {
+          "type": "limit",
+          "value": 500,
+          "per": "month"
+        },
+        "team": {
+          "type": "limit",
+          "value": 500,
+          "per": "month"
+        },
+        "enterprise": {
+          "type": "no"
+        }
+      }
+    },
+    {
+      "key": "enrichment",
+      "group": "relationship_intelligence",
+      "order": 13,
+      "label": "AI contact enrichment",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "yes"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "icps",
+      "group": "relationship_intelligence",
+      "order": 14,
+      "label": "Ideal connection profiles (ICPs)",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        },
+        "pro": {
+          "type": "unlimited"
+        },
+        "team": {
+          "type": "unlimited"
+        },
+        "enterprise": {
+          "type": "unlimited"
+        }
+      }
+    },
+    {
+      "key": "asks",
+      "group": "relationship_intelligence",
+      "order": 15,
+      "label": "Post an Ask",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 1,
+          "per": null
+        },
+        "pro": {
+          "type": "unlimited"
+        },
+        "team": {
+          "type": "unlimited"
+        },
+        "enterprise": {
+          "type": "unlimited"
+        }
+      }
+    },
+    {
+      "key": "smart_nudges",
+      "group": "relationship_intelligence",
+      "order": 16,
+      "label": "Smart nudges and Daily Five",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "yes"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "intros",
+      "group": "relationship_intelligence",
+      "order": 17,
+      "label": "Warm introductions",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "limit",
+          "value": 3,
+          "per": "month"
+        },
+        "pro": {
+          "type": "limit",
+          "value": 50,
+          "per": "month"
+        },
+        "team": {
+          "type": "unlimited"
+        },
+        "enterprise": {
+          "type": "unlimited"
+        }
+      }
+    },
+    {
+      "key": "linker",
+      "group": "relationship_intelligence",
+      "order": 18,
+      "label": "Linker chat",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "no"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    },
+    {
+      "key": "voice_notetaker",
+      "group": "relationship_intelligence",
+      "order": 19,
+      "label": "AI Voice Notetaker",
+      "enterpriseExtra": false,
+      "values": {
+        "essential": {
+          "type": "no"
+        },
+        "enhanced": {
+          "type": "no"
+        },
+        "pro": {
+          "type": "yes"
+        },
+        "team": {
+          "type": "yes"
+        },
+        "enterprise": {
+          "type": "yes"
+        }
+      }
+    }
+  ],
+  "topUps": [
+    {
+      "key": "p10",
+      "order": 1,
+      "credits": 10000,
+      "actions": 1000,
+      "recommended": false,
+      "price": {
+        "USD": 10,
+        "AED": 40,
+        "INR": 800
+      }
+    },
+    {
+      "key": "p20",
+      "order": 2,
+      "credits": 25000,
+      "actions": 2500,
+      "recommended": true,
+      "price": {
+        "USD": 20,
+        "AED": 80,
+        "INR": 1600
+      }
+    },
+    {
+      "key": "p50",
+      "order": 3,
+      "credits": 60000,
+      "actions": 6000,
+      "recommended": false,
+      "price": {
+        "USD": 50,
+        "AED": 200,
+        "INR": 4000
+      }
+    }
+  ]
+}

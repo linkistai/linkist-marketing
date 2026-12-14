@@ -11,7 +11,9 @@ import { HELP, type HelpEntry } from '@/content/help';
 import { J } from '@/content/journeys';
 import { FEATURES } from '@/content/features';
 import { FAQ as HOME_FAQ } from '@/content/home';
-import { BUNDLES, CARD_TIERS, MATERIALS, PLANS } from '@/content/plans';
+import { BUNDLES, CARD_TIERS, MATERIALS, PLAN_COPY } from '@/content/plans';
+import { fillPlanText, planSentence } from '@/lib/console-plans';
+import { snapshotPlans } from '@/lib/console-snapshot';
 import { formatMoney } from '@/lib/glossary';
 
 export interface KnowledgeHit {
@@ -48,14 +50,10 @@ const both = (usd: number, aed?: number) => (aed === undefined ? formatMoney(usd
 /** Price answers, written from the price data so they always match the pricing page. */
 function priceEntries(): HelpEntry[] {
   const out: HelpEntry[] = [];
-  const planLine = (p: (typeof PLANS)[number]) =>
-    p.monthly === 0
-      ? `${p.name} is free, for as long as you like.`
-      : p.team
-        ? `${p.name} is ${both(p.monthly, p.aed.monthly)} per user a month with a minimum of ${p.minUsers} users: ${both(p.team.usd.monthly, p.team.aed.monthly)} a month or ${both(p.team.usd.yearly, p.team.aed.yearly)} a year for ${p.minUsers} users, then ${both(p.team.extra.usd.monthly, p.team.extra.aed.monthly)} a month or ${both(p.team.extra.usd.yearly, p.team.extra.aed.yearly)} a year for each additional user.`
-        : `${p.name} is ${both(p.monthly, p.aed.monthly)} a month${p.yearly ? `, or ${both(p.yearly, p.aed.yearly)} a year` : ''}.`;
-  out.push({ id: 'price-plans', category: 'Plans and billing', q: 'How much does Linkist cost? Plan prices', a: PLANS.map(planLine).join(' '), links: [{ label: 'Pricing', href: '/pricing' }] });
-  for (const p of PLANS) out.push({ id: `price-${p.key}`, category: 'Plans and billing', q: `How much is the ${p.name} plan? ${p.name} price`, a: `${planLine(p)} ${p.fit}`, links: [{ label: 'Pricing', href: '/pricing' }] });
+  // Plan prices as the Admin Console published them at the last build (D102); the pricing page shows the live ones.
+  const plans = snapshotPlans().plans;
+  out.push({ id: 'price-plans', category: 'Plans and billing', q: 'How much does Linkist cost? Plan prices', a: '{{plans}}', links: [{ label: 'Pricing', href: '/pricing' }] });
+  for (const p of plans) out.push({ id: `price-${p.key}`, category: 'Plans and billing', q: `How much is the ${p.name} plan? ${p.name} price`, a: `${planSentence(p)}${PLAN_COPY[p.key] ? ` ${PLAN_COPY[p.key]!.fit}` : ''}`, links: [{ label: 'Pricing', href: '/pricing' }] });
   const tierLine = (t: (typeof CARD_TIERS)[number]) => `${t.name}: ${MATERIALS.map((m) => `${m.name} ${both(t.prices.USD[m.key], t.prices.AED[m.key])}`).join(', ')}.`;
   out.push({ id: 'price-cards', category: 'NFC cards and shipping', q: 'How much does an NFC card cost? Card prices', a: `One-time prices. ${CARD_TIERS.map(tierLine).join(' ')} Every NFC card includes PRM Essential.`, links: [{ label: 'NFC cards', href: '/nfc-cards' }] });
   for (const m of MATERIALS)
@@ -65,13 +63,13 @@ function priceEntries(): HelpEntry[] {
 }
 
 /** Everything the site answers: the help centre first, then the page FAQs and the truth sheet. */
-export const CORPUS: readonly HelpEntry[] = [
+export const CORPUS: readonly HelpEntry[] = ([
   ...TRUTH,
   ...priceEntries(),
   ...HELP,
   ...HOME_FAQ.map((f) => ({ id: `home-${slug(f.q)}`, category: 'Getting started' as const, q: f.q, a: f.a })),
   ...FEATURES.flatMap((f) => f.faq.map((x) => ({ id: `${f.slug}-${slug(x.q)}`, category: 'Getting started' as const, q: x.q, a: x.a, links: [{ label: f.name, href: `/features/${f.slug}` }] }))),
-];
+] as HelpEntry[]).map((e) => ({ ...e, a: fillPlanText(e.a, snapshotPlans()) }));
 
 const STOP = new Set(['the', 'a', 'an', 'is', 'are', 'was', 'do', 'does', 'did', 'i', 'my', 'me', 'we', 'our', 'it', 'its', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'can', 'could', 'would', 'should', 'will', 'what', 'which', 'who', 'how', 'when', 'where', 'why', 'with', 'you', 'your', 'linkist', 'be', 'there', 'this', 'that', 'these', 'have', 'has', 'if', 'at', 'by', 'from', 'about', 'any', 'get', 'please', 'tell', 'know', 'want', 'need', 'use', 'using']);
 

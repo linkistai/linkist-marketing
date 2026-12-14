@@ -3,17 +3,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Toc } from '@/components/Toc';
-import { getLegal, getLegalDoc, renderLegal } from '@/lib/legal';
+import { getLegal, getLiveLegalDoc, renderLegal } from '@/lib/legal';
 import { pageMeta } from '@/lib/site';
 
-export const dynamicParams = false;
+// No `dynamicParams = false`: it stops the console's webhook from refreshing these pages on demand (D102). An unknown slug still gets notFound().
 export function generateStaticParams() {
   return getLegal().map((d) => ({ slug: d.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const d = getLegalDoc(slug);
+  const d = await getLiveLegalDoc(slug);
   if (!d) return {};
   return pageMeta(d.title, d.summary, `/legal/${d.slug}`, { image: '/og/legal.png', noindex: d.status === 'draft' });
 }
@@ -23,9 +23,10 @@ const fmt = (d: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('e
 /** One document (v2): dated header, a status box for drafts, the 760 px body with sticky contents and all documents at the side. */
 export default async function LegalDocPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const raw = getLegalDoc(slug);
+  const raw = await getLiveLegalDoc(slug);
   if (!raw) notFound();
   const d = renderLegal(raw);
+  // The side list uses the saved titles, so a refresh of one document leaves the other pages alone (addendum, test 3).
   const all = getLegal();
   return (
     <>

@@ -5,6 +5,7 @@ import { Plus, Search } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { HELP, HELP_CATEGORIES, type HelpCategory } from '@/content/help';
 import { cta } from '@/content/journeys';
+import { fillPlanText, type PlansData } from '@/lib/console-plans';
 
 const norm = (s: string) => s.toLowerCase();
 
@@ -30,15 +31,16 @@ function Highlight({ text, q }: { text: string; q: string }) {
   return <>{parts}</>;
 }
 
-/** Category sidebar, instant search with highlighting, exclusive accordion per category. */
-export function HelpCentre() {
+/** Category sidebar, instant search with highlighting, exclusive accordion per category. Plan prices and limits in the answers come from the Admin Console (`plans`, D102). */
+export function HelpCentre({ plans }: { plans: PlansData }) {
+  const entries = useMemo(() => HELP.map((h) => ({ ...h, a: fillPlanText(h.a, plans) })), [plans]);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<HelpCategory | 'All'>('All');
   const dq = useDeferredValue(q.trim());
   const results = useMemo(() => {
     const needle = norm(dq);
-    return HELP.filter((h) => (cat === 'All' || h.category === cat) && (!needle || norm(h.q).includes(needle) || norm(h.a).includes(needle)));
-  }, [dq, cat]);
+    return entries.filter((h) => (cat === 'All' || h.category === cat) && (!needle || norm(h.q).includes(needle) || norm(h.a).includes(needle)));
+  }, [dq, cat, entries]);
   return (
     <div>
       <label className="relative block max-w-[640px]">

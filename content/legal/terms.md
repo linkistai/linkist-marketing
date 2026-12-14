@@ -4,16 +4,15 @@
   "title": "Terms of Service",
   "summary": "The terms for every Linkist plan, Card, Bundle and voucher code: the short version, key words, accounts and profile addresses, plans, prices, payments and renewal, Cards and your own NFC tags, Teams, and the limits of each side's responsibility.",
   "status": "published",
-  "version": "1.4",
-  "effective": "2026-11-23",
-  "updated": "2026-11-23",
-  "supplied": "Linkist Admin Console at prm.linkist.ai, global legal set, policy version 1.4, read through its resolveLegalDocuments function",
-  "imported": "2026-12-08"
+  "version": "2.0",
+  "effective": "2026-12-11",
+  "updated": "2026-12-11",
+  "supplied": "Linkist Admin Console at prm.linkist.ai, fallback legal set, policy version 2.0, read through its resolveLegalDocuments function",
+  "imported": "2026-12-14"
 }
 ---
 
-Version 1.4. 
-Effective date: 23 November 2026
+Version 1.6   I   Effective date: 23 November 2026
 
 ## The short version
 

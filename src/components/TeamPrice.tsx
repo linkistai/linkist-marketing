@@ -1,37 +1,27 @@
-'use client';
+import type { ConsolePlan } from '@/lib/console-plans';
+import { planSentence } from '@/lib/console-plans';
 
-import { CurrencySwitch, useCurrency } from '@/components/Currency';
-import { planByKey } from '@/content/plans';
-import { formatMoney } from '@/lib/glossary';
-
-/** The Team plan price on /teams, in the shared currency: a one-line `note` for the hero or the priced `block` with its switch. */
-export function TeamPrice({ variant }: { variant: 'note' | 'block' }) {
-  const { currency: cur } = useCurrency();
-  const team = planByKey('team');
-  const t = team.team!;
-  const usd = cur === 'USD';
-  const perUser = formatMoney(usd ? team.monthly : team.aed.monthly, cur);
-  const month = formatMoney(usd ? t.usd.monthly : t.aed.monthly, cur);
-  const year = formatMoney(usd ? t.usd.yearly : t.aed.yearly, cur);
-  const extraMonth = formatMoney(usd ? t.extra.usd.monthly : t.extra.aed.monthly, cur);
-  const extraYear = formatMoney(usd ? t.extra.usd.yearly : t.extra.aed.yearly, cur);
+/**
+ * The Team plan's status on /teams, as the Admin Console publishes it (D102): while the plan is upcoming it reads
+ * "coming soon" with no price; once the console publishes it live, its price sentence. A one-line `note` for the
+ * hero or the `block` in the plan section.
+ */
+export function TeamPrice({ plan, variant }: { plan: ConsolePlan | undefined; variant: 'note' | 'block' }) {
+  const live = plan?.status === 'live' && !!plan.price;
+  const min = plan?.minUsers ? `, minimum ${plan.minUsers} users` : '';
   if (variant === 'note') {
-    return (
-      <p className="mt-6 text-sm text-body">
-        {perUser} per user a month, minimum {team.minUsers} users: {month} a month or {year} a year for {team.minUsers} users.
-      </p>
-    );
+    return <p className="mt-6 text-sm text-body">{live ? planSentence(plan) : `The Team plan is coming soon: everything in Pro for every user${min}.`}</p>;
   }
   return (
     <div className="mt-7">
-      <CurrencySwitch label="Show Team prices in" />
-      <p className="mt-5 flex items-baseline gap-2">
-        <span className="font-body text-[28px] font-semibold tracking-[-0.02em] tabular">{perUser}</span>
-        <span className="text-body">per user a month</span>
-      </p>
-      <p className="mt-1 text-sm text-muted">
-        Minimum {team.minUsers} users: {month} a month or {year} a year. Each additional user {extraMonth} a month or {extraYear} a year.
-      </p>
+      {live ? (
+        <p className="text-body">{planSentence(plan)}</p>
+      ) : (
+        <>
+          <span className="inline-block rounded-full border border-[rgba(238,80,100,0.45)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-coral">Coming soon</span>
+          <p className="mt-3 text-sm text-muted">The price shows here when the plan opens{min ? `. Minimum ${plan!.minUsers} users` : ''}.</p>
+        </>
+      )}
     </div>
   );
 }

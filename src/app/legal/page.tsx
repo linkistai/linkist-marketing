@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
-import { getLegal } from '@/lib/legal';
+import { getLiveLegal } from '@/lib/legal';
 import { pageMeta } from '@/lib/site';
 
 export const metadata: Metadata = pageMeta(
@@ -15,8 +15,10 @@ export const metadata: Metadata = pageMeta(
 const fmt = (d: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 
 /** The legal hub (brief 4): every document dated, the two in force marked as published, the drafts marked for counsel. */
-export default function LegalIndex() {
-  const docs = getLegal();
+export default async function LegalIndex() {
+  const docs = await getLiveLegal();
+  const terms = docs.find((d) => d.slug === 'terms');
+  const inForce = terms ? `version ${terms.version} of ${fmt(terms.effective)}` : '';
   const published = docs.filter((d) => d.status === 'published');
   const drafts = docs.filter((d) => d.status === 'draft');
   return (
@@ -29,7 +31,7 @@ export default function LegalIndex() {
             The documents, <span className="em-coral">dated</span>.
           </>
         }
-        lede="The Terms of Service and Privacy Policy, version 1.4 of 23 November 2026, are in force. Eight drafts await counsel and are not in force."
+        lede={`The Terms of Service and Privacy Policy, ${inForce}, are in force. ${drafts.length === 8 ? 'Eight' : drafts.length} drafts await counsel and are not in force.`}
       />
       <section className="section !pt-0" aria-labelledby="in-force">
         <div className="container">
@@ -53,7 +55,7 @@ export default function LegalIndex() {
           <h2 id="drafts" className="mt-16 font-display text-[clamp(26px,2.6vw,34px)] font-semibold tracking-[-0.03em]">
             Drafts for counsel
           </h2>
-          <p className="mt-2 max-w-2xl text-sm text-body">Built on the earlier Linkist policies (version 1.1 of 1 June 2026) and not yet updated to the Terms of Service and Privacy Policy 1.4 of 23 November 2026. None is in force.</p>
+          <p className="mt-2 max-w-2xl text-sm text-body">Built on the earlier Linkist policies (version 1.1 of 1 June 2026) and not yet updated to the Terms of Service and Privacy Policy {terms?.version} of {terms ? fmt(terms.effective) : ''}. None is in force.</p>
           <ul className="mt-6 grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))]">
             {drafts.map((d) => (
             <li key={d.slug} className="flex">

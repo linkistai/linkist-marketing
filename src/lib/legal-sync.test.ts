@@ -7,45 +7,53 @@ import { readEvent, sign, verifySignature } from './webhook';
 const read = (slug: string) => readFileSync(join(process.cwd(), 'content/legal', `${slug}.md`), 'utf8').replace(/\r\n/g, '\n');
 const bodyOf = (raw: string) => raw.slice(raw.indexOf('\n---\n') + 5).trim();
 
-/** A console answer rebuilt from the copies in content/legal, as resolveLegalDocuments returns them. */
+/** A console answer rebuilt from the copies in content/legal, as resolveLegalDocuments returns them (Phase 2 fields). */
 function answer(over: Record<string, unknown> = {}) {
+  const front = (slug: string) => JSON.parse(read(slug).slice(8, read(slug).indexOf('\n---\n'))) as Record<string, string>;
+  const t = front('terms');
   return {
-    set_key: 'global',
-    policy_version: '1.4',
-    terms_content: '# Terms of Service\n\n' + bodyOf(read('terms')),
-    privacy_content: '# Privacy Policy\n\n' + bodyOf(read('privacy')),
+    policy_version: t['version'],
+    effective_date: t['effective'],
+    published_at: '2026-12-11T08:45:04.000Z',
+    revision: 12,
+    change_summary: '',
+    terms_content: `# ${t['title']}\n\n` + bodyOf(read('terms')),
+    privacy_content: `# ${front('privacy')['title']}\n\n` + bodyOf(read('privacy')),
     ...over,
   };
 }
 
-describe('checkConsoleLegal', () => {
-  it('accepts the published 1.4 set and strips the top heading', () => {
-    const r = checkConsoleLegal(answer());
+describe('checkConsoleLegal (Phase 2 addendum, section 4)', () => {
+  it('accepts the published set, takes version and date from the fields and the title from the # line', () => {
+    const a = answer();
+    const r = checkConsoleLegal(a);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.docs.map((d) => [d.slug, d.version, d.effective])).toEqual([
-      ['terms', '1.4', '2026-11-23'],
-      ['privacy', '1.4', '2026-11-23'],
+      ['terms', a.policy_version, a.effective_date],
+      ['privacy', a.policy_version, a.effective_date],
     ]);
-    expect(r.docs[0]!.body.startsWith('Version 1.4.')).toBe(true);
+    expect(r.docs[0]!.title).toBe('Terms of Service');
+    // The body is the text after the # line, exactly as sent.
+    expect(r.docs[0]!.body).toBe(bodyOf(read('terms')));
   });
 
   it('refuses each kind of bad answer with a reason', () => {
     const cases: [unknown, RegExp][] = [
       [null, /not a JSON object/],
-      [answer({ set_key: 'in' }), /global legal set/],
-      [answer({ policy_version: '' }), /policy_version/],
+      [answer({ policy_version: '' }), /policy_version is missing/],
+      [answer({ effective_date: '2026-02-31' }), /effective_date/],
+      [answer({ effective_date: '11 December 2026' }), /effective_date/],
       [answer({ terms_content: undefined }), /terms_content is missing/],
-      [answer({ privacy_content: '# Privacy Policy\n\nshort' }), /too short/],
-      [answer({ policy_version: '1.5' }), /says version 1.4, the set says 1.5/],
-      [answer({ terms_content: answer().terms_content.replace('# Terms of Service', '# Terms') }), /does not start with/],
-      [answer({ terms_content: answer().terms_content + '\n<script>alert(1)</script>' }), /contains HTML/],
-      [answer({ terms_content: answer().terms_content + '\n[x](javascript:alert(1))' }), /javascript:/],
-      [answer({ terms_content: answer().terms_content.replace('Effective date: 23 November 2026', 'Effective date: soon') }), /Effective date/],
+      [answer({ terms_content: answer().terms_content.replace(/^# .*\n/, '') }), /no title/],
+      [answer({ privacy_content: '# Privacy Policy\n\nNo sections.' }), /no ## section/],
+      [answer({ terms_content: answer().terms_content + '\n<script>alert(1)</script>' }), /script, iframe or style/],
+      [answer({ terms_content: answer().terms_content + '\n<iframe src="x">' }), /script, iframe or style/],
+      [answer({ privacy_content: answer().privacy_content + '\n<STYLE>p{}</STYLE>' }), /script, iframe or style/],
     ];
     for (const [input, reason] of cases) {
       const r = checkConsoleLegal(input);
-      expect(r.ok).toBe(false);
+      expect(r.ok, String(reason)).toBe(false);
       if (!r.ok) expect(r.reason).toMatch(reason);
     }
   });
@@ -72,9 +80,9 @@ describe('legalFile', () => {
     }
   });
 
-  it('keeps title and summary and takes version, dates and text from the console', () => {
+  it('keeps the summary and takes title, version, dates and text from the console', () => {
     const before = read('privacy');
-    const out = legalFile(before, { slug: 'privacy', version: '1.5', effective: '2027-01-10', body: 'Version 1.5.\n\n## A' }, '2027-01-11');
+    const out = legalFile(before, { slug: 'privacy', title: 'Privacy Policy', version: '1.5', effective: '2027-01-10', body: 'Version 1.5.\n\n## A' }, '2027-01-11');
     expect(out.changed).toBe(true);
     const front = JSON.parse(out.text.slice(8, out.text.indexOf('\n---\n'))) as Record<string, string>;
     expect(front).toMatchObject({ slug: 'privacy', title: 'Privacy Policy', version: '1.5', effective: '2027-01-10', updated: '2027-01-10', imported: '2027-01-11' });

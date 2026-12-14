@@ -12,6 +12,8 @@ import { ScreenFrame } from '@/components/ScreenFrame';
 import { SectionHead } from '@/components/Section';
 import { PROTO_ALT, TALL_SCREENS, type ProtoScreen } from '@/content/design';
 import { FEATURES, featureBySlug } from '@/content/features';
+import { getPlans } from '@/lib/console-data';
+import { fillPlanText } from '@/lib/console-plans';
 import { isPreview, screen } from '@/lib/screens';
 import { pageMeta } from '@/lib/site';
 import { J } from '@/content/journeys';
@@ -25,7 +27,7 @@ const FEATURE_CTA: Readonly<Record<string, { hero: string; final: string }>> = {
   teams: { hero: J.feature_teams_hero_start_now, final: J.feature_teams_final_start_now },
 };
 
-export const dynamicParams = false;
+// No `dynamicParams = false`: with it, the console's webhook refresh turns these pages into a 404 (D102). An unknown slug still gets notFound().
 export function generateStaticParams() {
   return FEATURES.map((f) => ({ slug: f.slug }));
 }
@@ -41,6 +43,8 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const f = featureBySlug(slug);
   if (!f) notFound();
+  // Plan limits written as placeholders in the feature copy come from the Admin Console (D102).
+  const plans = await getPlans();
   const tabs = f.tabs.map((t) => {
     const preview = isPreview(t.screen);
     // No capture yet (the Team screens): the tab shows its text alone, never a "capture pending" frame.
@@ -48,7 +52,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
     return {
       key: t.key,
       title: t.title,
-      body: t.body,
+      body: fillPlanText(t.body, plans),
       plan: t.plan,
       screen: !src ? null : (
         <div className="relative flex justify-center py-4">
@@ -92,7 +96,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
             {f.chips.map((c) => (
               <li key={c.label} className="factchip">
                 <span className="factchip__label">{c.label}</span>
-                <span className="factchip__value">{c.value}</span>
+                <span className="factchip__value">{fillPlanText(c.value, plans)}</span>
               </li>
             ))}
           </ul>

@@ -61,7 +61,7 @@ export const HELP: readonly HelpEntry[] = [
 
   // Capture
   e('Capture', 'How do I add a contact?', 'Through an NFC tap, a QR code, a business-card scan, your phone contacts, a CSV or VCF file, or by typing it in.', [{ label: 'Capture', href: '/features/capture' }]),
-  e('Capture', 'What does the card scan do?', 'It reads a paper business card with the camera and turns it into a contact record. Essential includes 5 scans a month, Enhanced 20, Pro and Team unlimited.'),
+  e('Capture', 'What does the card scan do?', 'It reads a paper business card with the camera and turns it into a contact record. Scans included: {{feature:ocr_scans}}.'),
   e('Capture', 'Can I import my existing contacts?', 'Yes. Import from your phone address book or from a CSV or VCF export of another tool. Importing is optional and you confirm you have the right to bring those contacts in.', [PRIVACY]),
   e('Capture', 'What can I save with a contact?', 'The document lists contacts you save, scan or import, where you met, and your notes, reminders and tags (P 2). Photos of scanned business cards are deleted after 30 days unless you keep them with the contact.', [PRIVACY]),
   e('Capture', 'What are voice notes for?', 'Recording where you met and what mattered while it is fresh, so the context is saved with the contact.'),
@@ -101,10 +101,10 @@ export const HELP: readonly HelpEntry[] = [
   e('Teams', 'What happens to contacts when someone leaves?', 'Personal contacts stay with the person. Team-shared contacts and their relationship history remain with the authorised team, so relationship value stays inside the company.'),
   e('Teams', 'Who manages a team?', 'An administrator, through the centralised admin console listed in the plan comparison: members, shared contacts and company branding on every card.'),
   e('Teams', 'Can a team member keep private contacts?', 'Yes. Personal contacts stay personal, and Team Admins cannot see them. Contacts collected with a Team card, created in the team space or shared into it are team contacts (T 20.4).'),
-  e('Teams', 'How is a team billed?', '$5 (AED 20) per user a month with a minimum of 5 users: $25 a month or $250 a year for 5 users (AED 100 or AED 1,000), then $5 (AED 20) a month or $50 (AED 200) a year for each additional user.', [{ label: 'Pricing', href: '/pricing' }]),
+  e('Teams', 'How is a team billed?', '{{plan:team}} Its price shows on the pricing page when it opens.', [{ label: 'Pricing', href: '/pricing' }]),
 
   // Plans and billing
-  e('Plans and billing', 'What do the plans cost?', 'Essential is free. Enhanced is $2 (AED 8) a month or $20 (AED 80) a year. Pro is $10 (AED 40) a month or $100 (AED 400) a year. Team is $5 (AED 20) per user a month with a minimum of 5 users: $25 (AED 100) a month or $250 (AED 1,000) a year for 5 users, then $5 (AED 20) a month or $50 (AED 200) a year for each additional user.', [{ label: 'Pricing', href: '/pricing' }]),
+  e('Plans and billing', 'What do the plans cost?', '{{plans}}', [{ label: 'Pricing', href: '/pricing' }]),
   e('Plans and billing', 'Which plan has ICP Matching?', 'Pro and Team. Enhanced adds profiles, templates and lead capture; Pro adds the AI and relationship intelligence features.'),
   e('Plans and billing', 'Is there an Enterprise plan?', 'Not yet. Enterprise is upcoming. Single sign-on, CRM and HRMS integration and product customisation are planned for it.'),
   e('Plans and billing', 'Which currency am I billed in?', 'Prices are listed in AED and US dollars; the USD / AED switch beside the prices shows either. The terms charge customers in the UAE in AED and customers elsewhere in US dollars, by the country you select at checkout, and the price that applies is the one shown at checkout (T 14).', [TERMS]),

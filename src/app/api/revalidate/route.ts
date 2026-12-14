@@ -1,29 +1,62 @@
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
-import { LEGAL_SOURCE_DEFAULT, checkConsoleLegal, fetchConsoleLegal } from '@/lib/legal-sync';
+import { ConsoleCheckError, PLANS_TAG, PLAN_PAGES, fetchCheckedLegal, fetchCheckedPlans, legalTag } from '@/lib/console-data';
+import type { ConsoleSlug } from '@/lib/legal-sync';
 import { readEvent, verifySignature } from '@/lib/webhook';
 
 /**
- * The Admin Console's webhook (D97). After a Publish the console posts {eventId, type, slug?}, signed with
- * LINKIST_WEBHOOK_SECRET. For legal documents the website fetches the published set, checks it, and on success
- * asks Vercel to rebuild through VERCEL_DEPLOY_HOOK_URL; the build fetches the set again (scripts/sync-legal.ts),
- * so the pages change about 2 minutes later. Plans are not connected yet.
+ * The Admin Console's webhook (D97; on-demand refresh since D102, sync spec v2 and the Phase 2 legal addendum).
+ * After a Publish, or when an admin presses Refresh website, the console posts {eventId, type, slug?}, signed
+ * with LINKIST_WEBHOOK_SECRET. The website reads the published data, runs the spec's checks, and only then
+ * clears the cache of the pages that show it; they rebuild on their next visit, within seconds. If a check
+ * fails, nothing is cleared, so the pages keep the previous version, and the answer is 422 with the reason.
  *
- * Answers, as the spec has them: 200 rebuild started; 400 body not understood; 401 signature or timestamp
- * wrong; 422 new data failed a check, previous version kept; 5xx the console retries.
- * Both variables are set by the owner in Vercel, never in the repository.
+ * Answers, as the spec has them: 200 refreshed; 400 body not understood; 401 signature or timestamp wrong;
+ * 422 new data failed a check, previous version kept; 5xx website problem. The secret is set by the owner in
+ * Vercel, never in the repository.
  */
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_BODY = 10_000;
 const json = (status: number, body: Record<string, unknown>) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+const legalPages = (slug: ConsoleSlug) => [`/legal/${slug}`, '/legal'];
+
+type Outcome = { ok: true; refreshed: string[]; note: string } | { ok: false; status: 422 | 502; reason: string };
+
+async function refreshPlans(): Promise<Outcome> {
+  try {
+    const d = await fetchCheckedPlans(8_000);
+    revalidateTag(PLANS_TAG);
+    for (const p of PLAN_PAGES) revalidatePath(p);
+    return { ok: true, refreshed: [...PLAN_PAGES], note: `plans published ${d.publishedAt}` };
+  } catch (e) {
+    if (e instanceof ConsoleCheckError) return { ok: false, status: 422, reason: `Plans: previous version kept, ${e.message}.` };
+    return { ok: false, status: 502, reason: `Plans: the website could not read the published plans from the console (${(e as Error).message}).` };
+  }
+}
+
+async function refreshLegal(slugs: readonly ConsoleSlug[]): Promise<Outcome> {
+  try {
+    const set = await fetchCheckedLegal(8_000);
+    const refreshed = new Set<string>();
+    for (const slug of slugs) {
+      revalidateTag(legalTag(slug));
+      for (const p of legalPages(slug)) {
+        revalidatePath(p);
+        refreshed.add(p);
+      }
+    }
+    return { ok: true, refreshed: [...refreshed], note: `legal version ${set.version}, effective ${set.effective}` };
+  } catch (e) {
+    if (e instanceof ConsoleCheckError) return { ok: false, status: 422, reason: `Legal: previous version kept, ${e.message}.` };
+    return { ok: false, status: 502, reason: `Legal: the website could not read the published documents from the console (${(e as Error).message}).` };
+  }
+}
 
 export async function POST(req: Request) {
   const secret = process.env['LINKIST_WEBHOOK_SECRET']?.trim() ?? '';
-  const hook = process.env['VERCEL_DEPLOY_HOOK_URL']?.trim() ?? '';
-  if (secret.length < 32 || !hook.startsWith('https://api.vercel.com/')) {
-    return json(503, { ok: false, reason: 'The website is not set up for updates yet (LINKIST_WEBHOOK_SECRET or VERCEL_DEPLOY_HOOK_URL missing).' });
-  }
+  if (secret.length < 32) return json(503, { ok: false, reason: 'The website is not set up for updates yet (LINKIST_WEBHOOK_SECRET missing).' });
 
   const body = await req.text();
   if (body.length > MAX_BODY) return json(400, { ok: false, reason: 'Body too large.' });
@@ -34,39 +67,15 @@ export async function POST(req: Request) {
   if (!event) return json(400, { ok: false, reason: 'Body not understood. Expected {"eventId": "...", "type": "plans" | "legal" | "all", "slug"?: "terms" | "privacy"}.' });
   const log = (msg: string) => console.log(`[revalidate] ${event.eventId || 'no eventId'} ${event.type}${event.slug ? `/${event.slug}` : ''}: ${msg}`);
 
-  if (event.type === 'plans') {
-    log('plans are not connected yet');
-    return json(422, { ok: false, reason: 'Plans are not connected to the website yet. Nothing was changed.' });
-  }
+  const jobs: Promise<Outcome>[] = [];
+  if (event.type === 'plans' || event.type === 'all') jobs.push(refreshPlans());
+  if (event.type === 'legal' || event.type === 'all') jobs.push(refreshLegal(event.slug ? [event.slug] : ['terms', 'privacy']));
+  const outcomes = await Promise.all(jobs);
 
-  // Check the published legal set first, so a set that would fail the build's checks is reported now.
-  let data: unknown;
-  try {
-    data = await fetchConsoleLegal(process.env['LEGAL_SOURCE_URL']?.trim() || LEGAL_SOURCE_DEFAULT, 8_000);
-  } catch (e) {
-    log(`console fetch failed: ${(e as Error).message}`);
-    return json(502, { ok: false, reason: 'The website could not read the published legal documents from the console. It will try again.' });
-  }
-  const checked = checkConsoleLegal(data);
-  if (!checked.ok) {
-    log(`check failed: ${checked.reason}`);
-    return json(422, { ok: false, reason: `Previous version kept: ${checked.reason}.` });
-  }
-
-  try {
-    const res = await fetch(hook, { method: 'POST', signal: AbortSignal.timeout(5_000), cache: 'no-store' });
-    if (!res.ok) throw new Error(`deploy hook answered ${res.status}`);
-  } catch (e) {
-    log(`rebuild not started: ${(e as Error).message}`);
-    return json(502, { ok: false, reason: 'The website could not start its rebuild. It will try again.' });
-  }
-
-  const refreshed = event.slug ? ['/legal', `/legal/${event.slug}`] : ['/legal', '/legal/terms', '/legal/privacy'];
-  log(`rebuild started for version ${checked.version}`);
-  return json(200, {
-    ok: true,
-    refreshed,
-    version: checked.version,
-    note: event.type === 'all' ? 'Legal documents rebuild in about 2 minutes. Plans are not connected yet.' : 'Live in about 2 minutes.',
-  });
+  const refreshed = outcomes.flatMap((o) => (o.ok ? o.refreshed : []));
+  const failed = outcomes.filter((o): o is Extract<Outcome, { ok: false }> => !o.ok);
+  for (const o of outcomes) log(o.ok ? `refreshed ${o.refreshed.join(', ')} (${o.note})` : `${o.status} ${o.reason}`);
+  if (failed.length === 0) return json(200, { ok: true, refreshed });
+  const status = failed.some((f) => f.status === 502) ? 502 : 422;
+  return json(status, { ok: false, reason: failed.map((f) => f.reason).join(' '), ...(refreshed.length ? { refreshed } : {}) });
 }

@@ -10,8 +10,9 @@
   "packageManager": "pnpm@10.34.5",
   "scripts": {
     "dev": "next dev --port 3200",
-    "build": "tsx scripts/sync-legal.ts && next build",
+    "build": "tsx scripts/sync-legal.ts && tsx scripts/sync-plans.ts && next build",
     "legal:sync": "tsx scripts/sync-legal.ts",
+    "plans:sync": "tsx scripts/sync-plans.ts",
     "start": "next start --port 3200",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

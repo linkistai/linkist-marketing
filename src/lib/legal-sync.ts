@@ -1,33 +1,47 @@
 /**
- * The Terms of Service and Privacy Policy come from the Linkist Admin Console (D97). Its public function
- * resolveLegalDocuments returns the published global legal set; every build fetches it
- * (scripts/sync-legal.ts) and the console's webhook (src/app/api/revalidate) checks it before asking Vercel
- * to rebuild. New text is used only when it passes every check in checkConsoleLegal; otherwise the copy in
- * content/legal stays, so the site never shows a broken or empty document.
+ * The Terms of Service and Privacy Policy come from the Linkist Admin Console (D97, Phase 2 since D102). Its
+ * public function resolveLegalDocuments returns the published fallback (global) set. The pages read it on the
+ * server (src/lib/console-data.ts), the console's webhook (src/app/api/revalidate) checks it before refreshing
+ * them, and every build copies it into content/legal (scripts/sync-legal.ts), which is what the pages fall back
+ * to if the console cannot be read or a new set fails a check. The checks are the Phase 2 addendum's own
+ * (10 December 2026), section 4; the text itself is shown as the console sends it.
  *
  * No path aliases here: the build script imports this file through tsx.
  */
 
-export const LEGAL_SOURCE_DEFAULT = 'https://prm.linkist.ai/api/apps/698edf8d04e445ef3afbf92b/functions/resolveLegalDocuments';
+export const LEGAL_SOURCE_DEFAULT = 'https://prm.linkist.ai/functions/resolveLegalDocuments';
+/** An empty iso returns the fallback set, which is what the website shows (addendum, section 1). */
+export const LEGAL_REQUEST_BODY = '{"iso":""}';
 
-/** The two console documents and the heading each must start with. */
+/** The two console documents and the field each comes in. */
 export const CONSOLE_DOCS = [
-  { slug: 'terms', field: 'terms_content', heading: '# Terms of Service' },
-  { slug: 'privacy', field: 'privacy_content', heading: '# Privacy Policy' },
+  { slug: 'terms', field: 'terms_content', name: 'Terms of Service' },
+  { slug: 'privacy', field: 'privacy_content', name: 'Privacy Policy' },
 ] as const;
 
 export type ConsoleSlug = (typeof CONSOLE_DOCS)[number]['slug'];
 
 export interface ConsoleDoc {
   readonly slug: ConsoleSlug;
+  /** The text of its `#` line: the page title. */
+  readonly title: string;
   readonly version: string;
-  /** ISO date, from the "Effective date:" line. */
+  /** ISO date, the set's effective_date. */
   readonly effective: string;
-  /** The text without its top heading, which becomes the page title. */
+  /** The text after the `#` line, as the console sent it. */
   readonly body: string;
 }
 
-export type CheckResult = { ok: true; version: string; docs: readonly ConsoleDoc[] } | { ok: false; reason: string };
+export interface ConsoleLegalSet {
+  readonly version: string;
+  readonly effective: string;
+  readonly publishedAt: string | null;
+  readonly revision: number | null;
+  readonly changeSummary: string;
+  readonly docs: readonly ConsoleDoc[];
+}
+
+export type CheckResult = ({ ok: true } & ConsoleLegalSet) | { ok: false; reason: string };
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
@@ -44,42 +58,45 @@ export function isoFromLongDate(s: string): string | null {
   return d.toISOString().slice(0, 10);
 }
 
-/** Checks the console's answer. Every rule failing names itself, so the console can show why the website kept its copy. */
+/** "2026-11-23" when it is a real date, else null. */
+export function validIsoDate(s: unknown): string | null {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.trim())) return null;
+  const d = new Date(s.trim() + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s.trim() ? s.trim() : null;
+}
+
+/** The addendum's checks (section 4). Every failure names itself; the reason is shown to the admin word for word. */
 export function checkConsoleLegal(data: unknown): CheckResult {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, reason: 'the answer is not a JSON object' };
   const d = data as Record<string, unknown>;
-  if (d['set_key'] !== 'global') return { ok: false, reason: `expected the global legal set, got '${String(d['set_key'])}'` };
-  const version = d['policy_version'];
-  if (typeof version !== 'string' || !/^\d+(\.\d+){0,3}$/.test(version)) return { ok: false, reason: 'policy_version is missing or not a version number' };
+  const version = typeof d['policy_version'] === 'string' ? d['policy_version'].trim() : typeof d['policy_version'] === 'number' ? String(d['policy_version']) : '';
+  if (!version) return { ok: false, reason: 'policy_version is missing' };
+  const effective = validIsoDate(d['effective_date']);
+  if (!effective) return { ok: false, reason: `effective_date is missing or not a valid date (${String(d['effective_date'] ?? 'none')})` };
   const docs: ConsoleDoc[] = [];
   for (const spec of CONSOLE_DOCS) {
     const raw = d[spec.field];
-    if (typeof raw !== 'string') return { ok: false, reason: `${spec.field} is missing` };
+    if (typeof raw !== 'string' || !raw.trim()) return { ok: false, reason: `${spec.field} is missing` };
     const text = raw.replace(/\r\n/g, '\n').trim();
-    const name = spec.heading.slice(2);
-    if (text.length < 5_000) return { ok: false, reason: `the ${name} is too short (${text.length} characters)` };
-    if (text.length > 500_000) return { ok: false, reason: `the ${name} is too long (${text.length} characters)` };
-    if (!text.startsWith(spec.heading + '\n')) return { ok: false, reason: `the ${name} does not start with '${spec.heading}'` };
-    if (/<\/?[A-Za-z][^>]*>|<!--/.test(text)) return { ok: false, reason: `the ${name} contains HTML; the website takes plain Markdown only` };
-    if (/javascript:/i.test(text)) return { ok: false, reason: `the ${name} contains a javascript: link` };
-    const printed = /^Version\s+(\d+(?:\.\d+){0,3})\.?\s*$/m.exec(text)?.[1];
-    if (printed !== version) return { ok: false, reason: `the ${name} says version ${printed ?? '(none)'}, the set says ${version}` };
-    const dateLine = /^Effective date:\s*(.+?)\s*$/m.exec(text)?.[1];
-    const effective = dateLine ? isoFromLongDate(dateLine) : null;
-    if (!effective) return { ok: false, reason: `the ${name} has no readable 'Effective date:' line` };
-    const sections = text.split('\n').filter((l) => l.startsWith('## ')).length;
-    if (sections < 10) return { ok: false, reason: `the ${name} has only ${sections} sections` };
-    docs.push({ slug: spec.slug, version, effective, body: text.slice(spec.heading.length).trim() });
+    const lines = text.split('\n');
+    const titleAt = lines.findIndex((l) => /^#\s+\S/.test(l));
+    if (titleAt < 0) return { ok: false, reason: `the ${spec.name} has no title (a line starting with #)` };
+    if (!lines.some((l) => /^##\s+\S/.test(l))) return { ok: false, reason: `the ${spec.name} has no ## section` };
+    if (/<\s*\/?\s*(script|iframe|style)\b/i.test(text)) return { ok: false, reason: `the ${spec.name} contains a script, iframe or style tag` };
+    docs.push({ slug: spec.slug, title: lines[titleAt]!.replace(/^#\s+/, '').trim(), version, effective, body: lines.slice(titleAt + 1).join('\n').trim() });
   }
-  return { ok: true, version, docs };
+  const published = typeof d['published_at'] === 'string' && !Number.isNaN(Date.parse(d['published_at'])) ? d['published_at'] : null;
+  const revision = typeof d['revision'] === 'number' ? d['revision'] : null;
+  const changeSummary = typeof d['change_summary'] === 'string' ? d['change_summary'] : '';
+  return { ok: true, version, effective, publishedAt: published, revision, changeSummary, docs };
 }
 
-/** Fetches the console's published global set. Throws on a network error, a timeout or a non-JSON answer. */
+/** Fetches the console's published fallback set. Throws on a network error, a timeout or a non-JSON answer. */
 export async function fetchConsoleLegal(url: string, timeoutMs: number): Promise<unknown> {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: '{}',
+    body: LEGAL_REQUEST_BODY,
     signal: AbortSignal.timeout(timeoutMs),
     cache: 'no-store',
   });
@@ -87,7 +104,7 @@ export async function fetchConsoleLegal(url: string, timeoutMs: number): Promise
   return (await res.json()) as unknown;
 }
 
-const supplied = (version: string) => `Linkist Admin Console at prm.linkist.ai, global legal set, policy version ${version}, read through its resolveLegalDocuments function`;
+const supplied = (version: string) => `Linkist Admin Console at prm.linkist.ai, fallback legal set, policy version ${version}, read through its resolveLegalDocuments function`;
 
 /**
  * The content/legal file for a console document. Title, summary and status stay as the file has them; version,
@@ -101,7 +118,7 @@ export function legalFile(existing: string, doc: ConsoleDoc, today: string): { c
   const same = m[2]!.trim() === doc.body && front['version'] === doc.version && front['effective'] === doc.effective;
   const next = {
     slug: doc.slug,
-    title: front['title'],
+    title: doc.title || front['title'],
     summary: front['summary'],
     status: front['status'] ?? 'published',
     version: doc.version,

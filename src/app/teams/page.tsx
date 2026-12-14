@@ -6,14 +6,16 @@ import { Faq } from '@/components/Faq';
 import { PageHero } from '@/components/PageHero';
 import { Bullets, SectionHead } from '@/components/Section';
 import { featureBySlug } from '@/content/features';
-import { planByKey } from '@/content/plans';
+import { PLAN_COPY } from '@/content/plans';
+import { getPlans } from '@/lib/console-data';
+import { planByConsoleKey } from '@/lib/console-plans';
 import { J } from '@/content/journeys';
 import { TeamPrice } from '@/components/TeamPrice';
 import { pageMeta } from '@/lib/site';
 
 export const metadata: Metadata = pageMeta(
   'Linkist for teams: relationships that stay with the company',
-  'The Team plan: everything in Pro for every user, contact sharing across the team, a centralised admin console, company branding on cards and a team directory. $5 (AED 20) per user a month, minimum 5 users.',
+  'The Team plan: everything in Pro for every user, contact sharing across the team, a centralised admin console, company branding on cards and a team directory. Coming soon.',
   '/teams',
   { image: '/og/teams.png' },
 );
@@ -25,8 +27,10 @@ const KEEPS = [
   { title: 'Team directory', body: 'Every colleague and profile in one directory, for fast introductions.' },
 ] as const;
 
-export default function TeamsPage() {
-  const team = planByKey('team');
+export default async function TeamsPage() {
+  const plans = await getPlans();
+  const plan = planByConsoleKey(plans, 'team');
+  const team = PLAN_COPY['team']!;
   const f = featureBySlug('teams')!;
   return (
     <>
@@ -45,7 +49,7 @@ export default function TeamsPage() {
             <TextLink href="/features/teams">See the Team features</TextLink>
           </>
         }
-        note={<TeamPrice variant="note" />}
+        note={<TeamPrice plan={plan} variant="note" />}
         side={
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] border border-line">
             <Image src="/assets/gen/uc-leave.webp" alt="A person leaving an office carrying a box of belongings" fill priority sizes="(min-width: 1024px) 560px, 90vw" className="object-cover" />
@@ -82,7 +86,7 @@ export default function TeamsPage() {
               </h2>
               <p className="lede mt-4">{team.fit}</p>
               <Bullets items={team.groups.flatMap((g) => g.items)} className="mt-6" />
-              <TeamPrice variant="block" />
+              <TeamPrice plan={plan} variant="block" />
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <StartFree href={J.teams_plan} label="Start Here" />
                 <TextLink href="/pricing#compare">Compare PRM plans</TextLink>
@@ -108,7 +112,7 @@ export default function TeamsPage() {
         </div>
       </section>
 
-      <ClosingBand href={J.teams_final} line1="Keep the relationships." line2="Even when people move on." cta="Get Teams" reassurance="Everything in Pro for every user. Minimum 5 users." />
+      <ClosingBand href={J.teams_final} line1="Keep the relationships." line2="Even when people move on." cta="Get Teams" reassurance={`Everything in Pro for every user.${plan?.minUsers ? ` Minimum ${plan.minUsers} users.` : ''}`} />
     </>
   );
 }

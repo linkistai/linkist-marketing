@@ -1,20 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AED_PER_USD, BUNDLES, CARD_TIERS, MATERIALS, PLANS } from './plans';
+import { AED_PER_USD, BUNDLES, CARD_TIERS, MATERIALS } from './plans';
 
 /** Every [label, USD, AED] price pair the site shows. */
 function pairs(): [string, number, number][] {
   const out: [string, number, number][] = [];
-  for (const p of PLANS) {
-    out.push([`${p.key} monthly`, p.monthly, p.aed.monthly]);
-    if (p.yearly !== undefined) out.push([`${p.key} yearly`, p.yearly, p.aed.yearly ?? NaN]);
-    if (p.team) {
-      for (const k of ['monthly', 'yearly'] as const) {
-        out.push([`${p.key} team ${k}`, p.team.usd[k], p.team.aed[k]]);
-        out.push([`${p.key} extra user ${k}`, p.team.extra.usd[k], p.team.extra.aed[k]]);
-      }
-    }
-  }
+  // Plan prices come from the Admin Console as published and are shown as sent (D102); only the website's own card and bundle prices are checked here.
   for (const t of CARD_TIERS) for (const m of MATERIALS) out.push([`${t.key} ${m.key}`, t.prices.USD[m.key], t.prices.AED[m.key]]);
   for (const b of BUNDLES) out.push([b.key, b.price.USD, b.price.AED]);
   return out;
@@ -53,8 +44,8 @@ describe('prices in two currencies (D78)', () => {
     // The early access campaign names the dirham price first, in the hero (D86) and in the terms (D89)...
     expect(earlyAccess).toMatch(/worth (?:<span[^>]*>)?AED 400 \(USD 100\)(?:<\/span>)?, as a launch offer\./);
     expect(earlyAccess).toContain('Pro continues at AED 400 (USD 100) a year');
-    // ...for that campaign only (owner, 27 November 2026, D89): the pricing page and the help centre keep the dollar first.
-    expect(readFileSync('src/app/pricing/page.tsx', 'utf8')).toContain('Pro is $100 (AED 400) a year');
-    expect(readFileSync('src/content/help.ts', 'utf8')).toContain('$100 (AED 400) a year');
+    // ...for that campaign only (owner, 27 November 2026, D89): the pricing page and the help centre keep the dollar first,
+    // now written from the console's data (D102) in the order "$100 (AED 400)".
+    expect(readFileSync('src/app/pricing/page.tsx', 'utf8')).toContain('{{yearly}}');
   });
 });

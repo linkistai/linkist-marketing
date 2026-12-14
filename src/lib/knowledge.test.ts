@@ -15,7 +15,7 @@ const CASES: readonly (readonly [string, string])[] = [
   ['wood card price', 'Wood card is'],
   ['how much are nfc cards', 'One-time prices'],
   ['What are the bundles?', 'Signature Bundle'],
-  ['team pricing', 'per user'],
+  ['team pricing', 'coming soon'],
   ['Is my data safe?', 'encryption'],
   ['Do you sell my data?', 'never sells'],
   ['Does the other person need an app to receive my card?', 'browser'],
@@ -33,7 +33,7 @@ const CASES: readonly (readonly [string, string])[] = [
   ['Can I write my own NFC sticker with a non-Linkist URL?', 'Only Linkist profiles'],
   ['How do I contact support?', 'support@linkist.ai'],
   ['Is there a lifetime plan?', 'Founders Circle Bundle'],
-  ['How much is an extra team user?', '$50'],
+  ['How much is an extra team user?', 'coming soon'],
   ['Is Linkist SOC 2 certified?', 'planned for the whole product'],
 ];
 

@@ -3,7 +3,7 @@
 import { Fragment } from 'react';
 import { CurrencySwitch, useCurrency } from '@/components/Currency';
 import { ZoomImage } from '@/components/ZoomImage';
-import { BUNDLES, BUNDLE_BENEFITS, planByKey, immediateSavings, threeYear } from '@/content/plans';
+import { BUNDLES, BUNDLE_BENEFITS, immediateSavings, proYearly, threeYear } from '@/content/plans';
 import { formatMoney } from '@/lib/glossary';
 
 /** Bundled offers: four benefits, two offer cards (Founders Circle featured), the savings table and the three-year view, all derived from the plan and card prices. Each offer card shows the owner's product render: a profile on a phone with its card (D54). */
@@ -16,8 +16,7 @@ export function Bundles({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const { currency: cur } = useCurrency();
   const IMMEDIATE_SAVINGS = immediateSavings(cur);
   const THREE_YEAR = threeYear(cur);
-  const pro = planByKey('pro');
-  const proYear = cur === 'USD' ? (pro.yearly ?? 0) : (pro.aed.yearly ?? 0);
+  const proYear = proYearly(cur);
   const [sig, founders] = BUNDLES;
   return (
     <div>

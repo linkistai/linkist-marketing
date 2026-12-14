@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { getConsoleLegalDoc } from '@/lib/console-data';
 import { renderMarkdown, type Chapter } from '@/lib/markdown';
 
 /**
@@ -63,6 +64,25 @@ export function getLegal(): readonly LegalDoc[] {
 }
 
 export const getLegalDoc = (slug: string): LegalDoc | undefined => getLegal().find((d) => d.slug === slug);
+
+/**
+ * A document as the pages show it (Phase 2, D102): the Terms of Service and Privacy Policy as the Admin Console
+ * publishes them, with the title from the text's `#` line, the version and effective date from the set's fields,
+ * and the body exactly as sent; every other document, or either of those two when the console cannot be read
+ * or its text fails a check, from content/legal.
+ */
+export async function getLiveLegalDoc(slug: string): Promise<LegalDoc | undefined> {
+  const saved = getLegalDoc(slug);
+  if (!saved || (slug !== 'terms' && slug !== 'privacy')) return saved;
+  const live = await getConsoleLegalDoc(slug);
+  if (!live) return saved;
+  return { ...saved, title: live.title || saved.title, version: live.version, effective: live.effective, updated: live.effective, source: undefined, body: live.body };
+}
+
+/** Every document, with the console's two in their published form. */
+export async function getLiveLegal(): Promise<readonly LegalDoc[]> {
+  return Promise.all(getLegal().map(async (d) => (await getLiveLegalDoc(d.slug)) ?? d));
+}
 
 /** Renders the body and wraps every [PLACEHOLDER: ...] marker so it is visible on the page. */
 export function renderLegal(doc: LegalDoc): RenderedLegal {

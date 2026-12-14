@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { PageHero } from '@/components/PageHero';
 import { ClosingBand } from '@/components/ClosingBand';
 import { HelpCentre } from '@/components/help/HelpCentre';
+import { getPlans } from '@/lib/console-data';
 import { J } from '@/content/journeys';
 import { pageMeta } from '@/lib/site';
 
@@ -13,7 +14,8 @@ export const metadata: Metadata = pageMeta(
 );
 
 /** The help centre (brief 4, checkpoint 5): a plain support title and description (owner, 2 October 2026, D71), categories and instant search. */
-export default function HelpPage() {
+export default async function HelpPage() {
+  const plans = await getPlans();
   return (
     <>
       <PageHero
@@ -28,7 +30,7 @@ export default function HelpPage() {
       />
       <section className="section !pt-0">
         <div className="container">
-          <HelpCentre />
+          <HelpCentre plans={plans} />
         </div>
       </section>
       <ClosingBand href={J.help_start_now} line1="Still stuck?" line2="Ask the assistant, or start now." reassurance="The assistant is automated. Free, no card needed." />

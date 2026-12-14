@@ -12,6 +12,7 @@ import { CommunityBand } from '@/components/home/CommunityBand';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeJsonLd } from '@/components/home/JsonLd';
 import { PlanCards } from '@/components/home/PlanCards';
+import { getPlans } from '@/lib/console-data';
 import { StageSwitcher } from '@/components/home/StageSwitcher';
 import { UseCaseCards } from '@/components/home/UseCaseCards';
 import { PROTO_ALT, TALL_SCREENS } from '@/content/design';
@@ -34,10 +35,11 @@ const DEFINITIONS = [
   { term: 'Who it’s for', def: 'For SMEs, business owners, professionals and sales teams who build relationships to grow their business.' },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const plans = await getPlans();
   return (
     <>
-      <HomeJsonLd />
+      <HomeJsonLd plans={plans} />
       <HomeHero
         slides={[
           { key: 'rhea', screen: screen('profile-rhea'), alt: PROTO_ALT['profile-rhea'], card: asset('assets/cards/sample-rhea-2x.webp'), cardAlt: 'Rhea Desai’s Signature NFC card in brushed metal' },
@@ -134,7 +136,7 @@ export default function HomePage() {
         <div className="container">
           <SectionHead id="price-title" num="04" eyebrow="Linkist PRM" title={<>Start free. <span className="em-coral">Add more</span> when you need it.</>} lede="No NFC card needed. Start free, then upgrade for richer contacts, AI matching and follow-up, or teams." />
           <div className="mt-[clamp(40px,5vw,64px)]">
-            <PlanCards compact starts={{ essential: J.home_prm_essential, enhanced: J.home_prm_enhanced, pro: J.home_prm_pro, team: J.home_prm_team }} />
+            <PlanCards plans={plans} compact starts={{ essential: J.home_prm_essential, enhanced: J.home_prm_enhanced, pro: J.home_prm_pro }} fallback={J.home_prm_essential} />
           </div>
         </div>
       </section>
