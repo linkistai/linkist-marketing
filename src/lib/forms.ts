@@ -81,15 +81,16 @@ export function unconfiguredMessage(): string {
   return `This form is not switched on yet. Email ${SUPPORT} instead.`;
 }
 
-export async function sendMail(opts: { to: string | undefined; subject: string; text: string; replyTo?: string; from?: string }): Promise<{ ok: true } | { ok: false; status: number; reason: string }> {
+/** `idempotencyKey` makes Resend deliver a repeated request once (it remembers a key for 24 hours). */
+export async function sendMail(opts: { to: string | undefined; subject: string; text: string; html?: string; replyTo?: string; from?: string; idempotencyKey?: string }): Promise<{ ok: true } | { ok: false; status: number; reason: string }> {
   const key = process.env['RESEND_API_KEY'];
   const from = opts.from ?? process.env['LEAD_FROM'] ?? 'Linkist website <website@linkist.ai>';
   if (!key || !opts.to) return { ok: false, status: 503, reason: unconfiguredMessage() };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from, to: [opts.to], subject: opts.subject, text: opts.text, reply_to: opts.replyTo }),
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', ...(opts.idempotencyKey ? { 'idempotency-key': opts.idempotencyKey } : {}) },
+      body: JSON.stringify({ from, to: [opts.to], subject: opts.subject, text: opts.text, html: opts.html, reply_to: opts.replyTo }),
     });
     if (!res.ok) return { ok: false, status: 502, reason: 'Could not send right now. Try again in a minute.' };
     return { ok: true };

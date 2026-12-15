@@ -98,3 +98,70 @@ export async function markApplicationEmailed(id: number, lead: boolean): Promise
     return false;
   }
 }
+
+/**
+ * Approved applications still owed their email (D104). The team sets status to approved in the Table Editor; the
+ * columns come from docs/complimentary-approval-email.sql. After APPROVAL_TRIES failed sends a row is left for the
+ * team to look at.
+ */
+export interface ApprovedApplication {
+  readonly id: number;
+  readonly name: string;
+  readonly email: string;
+  readonly tries: number;
+}
+
+export const APPROVAL_TRIES = 12;
+const APPROVAL_BATCH = 20;
+
+async function applications(query: string, init: RequestInit = {}): Promise<Response | null> {
+  const s = settings();
+  if (!s) return null;
+  try {
+    const res = await fetch(`${s.url}/rest/v1/complimentary_applications?${query}`, {
+      ...init,
+      cache: 'no-store',
+      headers: { ...authHeaders(s.key), 'content-type': 'application/json', ...(init.headers as Record<string, string> | undefined) },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return res.ok ? res : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The approved rows with no email yet, oldest first, or null when the database could not be read. */
+export async function approvedWithoutEmail(): Promise<ApprovedApplication[] | null> {
+  const res = await applications(
+    `select=id,name,email,approval_email_tries&status=eq.approved&approval_emailed_at=is.null&approval_email_tries=lt.${APPROVAL_TRIES}&order=id.asc&limit=${APPROVAL_BATCH}`,
+  );
+  if (!res) return null;
+  const rows: unknown = await res.json().catch(() => null);
+  if (!Array.isArray(rows)) return null;
+  return rows.flatMap((r: Record<string, unknown>) =>
+    typeof r['id'] === 'number' && typeof r['name'] === 'string' && typeof r['email'] === 'string' && typeof r['approval_email_tries'] === 'number'
+      ? [{ id: r['id'], name: r['name'], email: r['email'], tries: r['approval_email_tries'] }]
+      : [],
+  );
+}
+
+/**
+ * Takes a row for this run by counting the try, only while it is still approved, unsent and on the count we read.
+ * When two runs overlap the second one changes nothing, so nobody gets the email twice.
+ */
+export async function takeApproval(a: ApprovedApplication): Promise<boolean> {
+  const res = await applications(`id=eq.${a.id}&status=eq.approved&approval_emailed_at=is.null&approval_email_tries=eq.${a.tries}&select=id`, {
+    method: 'PATCH',
+    headers: { prefer: 'return=representation' },
+    body: JSON.stringify({ approval_email_tries: a.tries + 1 }),
+  });
+  const rows: unknown = res ? await res.json().catch(() => null) : null;
+  return Array.isArray(rows) && rows.length === 1;
+}
+
+/** Records when the approval email went out. */
+export async function markApproved(id: number, at: Date): Promise<boolean> {
+  return (
+    (await applications(`id=eq.${id}`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ approval_emailed_at: at.toISOString() }) })) !== null
+  );
+}
