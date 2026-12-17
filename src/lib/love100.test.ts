@@ -5,7 +5,7 @@ import { ROUTES } from '@/app/sitemap';
 import { LOVE, LOVE_PATH, LOVE_WELCOME_PATH, isInAppBrowser, loveAppUrl, loveHidden, loveMissing, readLoveSignup, worthOfDays, type LoveOffer } from './love100';
 import { GA4_EVENT_NAME } from './tracking';
 
-const READY: LoveOffer = { live: true, days: 100, handoff: '100days', eligibility: 'New members in the UAE', closes: '1 January 2030', starts: 'the day you sign up', cardAtStart: true, chargedFromDay101: true, cancelFree: true, termsApproved: true };
+const READY: LoveOffer = { live: true, draftOpen: false, days: 100, handoff: '100days', eligibility: 'New members in the UAE', closes: '1 January 2030', starts: 'the day you sign up', cardAtStart: true, chargedFromDay101: true, cancelFree: true, termsApproved: true };
 
 describe('100 Days of Love (D105)', () => {
   it('cannot go live while Linkist still has an answer to give', () => {
@@ -16,6 +16,7 @@ describe('100 Days of Love (D105)', () => {
 
   it('does not exist on the live site until it is live, and stays out of the sitemap', () => {
     expect(loveHidden({ ...READY, live: false }, 'production')).toBe(true);
+    expect(loveHidden({ ...READY, live: false, draftOpen: true }, 'production')).toBe(false);
     expect(loveHidden({ ...READY, live: false }, 'preview')).toBe(false);
     expect(loveHidden(READY, 'production')).toBe(false);
     expect(ROUTES.includes(LOVE_PATH)).toBe(LOVE.live);

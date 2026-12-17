@@ -13,6 +13,11 @@ import { SOURCE_KEYS, type SourceKey } from '@/lib/early-access';
  */
 export interface LoveOffer {
   readonly live: boolean;
+  /**
+   * The draft is open on linkist.ai for Linkist to review (owner, 17 December 2026, D107): reachable by its address,
+   * still marked as a draft, kept out of search and the sitemap, and linked from nowhere on the site.
+   */
+  readonly draftOpen: boolean;
   readonly days: number;
   /**
    * What the link to the app carries (`offer=`) so the app gives this person their own 100-day voucher when they
@@ -38,6 +43,7 @@ export interface LoveOffer {
 
 export const LOVE: LoveOffer = {
   live: false,
+  draftOpen: true,
   days: 100,
   handoff: null,
   eligibility: null,
@@ -55,8 +61,9 @@ export const LOVE_CAMPAIGN = '100_days_of_love';
 /** The app, which is what goes on the home screen; linkist.ai is only the website. */
 export const APP_HOST = 'prm.linkist.ai';
 
-/** Closed to the public: on the live site the page does not exist until `live` is true. */
-export const loveHidden = (offer: LoveOffer = LOVE, env: string | undefined = process.env['VERCEL_ENV']) => !offer.live && env === 'production';
+/** On the live site the page does not exist until it is live or its draft is opened for review. */
+export const loveHidden = (offer: LoveOffer = LOVE, env: string | undefined = process.env['VERCEL_ENV']) =>
+  !offer.live && !offer.draftOpen && env === 'production';
 
 /** What is still missing before the page may go live. */
 export function loveMissing(offer: LoveOffer): string[] {
