@@ -1,4 +1,5 @@
 import type { Application, Claim } from '@/lib/early-access';
+import type { LoveSignup } from '@/lib/love100';
 
 /**
  * Early access claims in Linkist's Supabase project (owner, 27 November 2026, D90). The website's server saves each
@@ -32,6 +33,28 @@ export async function saveClaim(claim: Claim): Promise<SaveResult> {
       method: 'POST',
       headers: { ...authHeaders(s.key), 'content-type': 'application/json' },
       body: JSON.stringify({ p_email: claim.email, p_name: claim.name, p_source: claim.source }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false, reason: `the database answered ${res.status}` };
+    const id: unknown = await res.json();
+    return typeof id === 'number' && Number.isSafeInteger(id) ? { ok: true, id } : { ok: false, reason: 'the database returned no row' };
+  } catch {
+    return { ok: false, reason: 'the database did not answer' };
+  }
+}
+
+/**
+ * A sign-up started on a campaign page (D105, docs/campaign-signups.sql): one row per email and campaign. Starting
+ * again counts the try and keeps the first ad tags.
+ */
+export async function saveCampaignSignup(campaign: string, signup: LoveSignup): Promise<SaveResult> {
+  const s = settings();
+  if (!s) return { ok: false, reason: 'the database is not set up' };
+  try {
+    const res = await fetch(`${s.url}/rest/v1/rpc/record_campaign_signup`, {
+      method: 'POST',
+      headers: { ...authHeaders(s.key), 'content-type': 'application/json' },
+      body: JSON.stringify({ p_campaign: campaign, p_email: signup.email, p_marketing: signup.marketing, p_source: signup.source }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return { ok: false, reason: `the database answered ${res.status}` };

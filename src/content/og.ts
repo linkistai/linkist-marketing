@@ -16,6 +16,7 @@ export interface OgPage {
 export const OG_PAGES: readonly OgPage[] = [
   { slug: 'default', title: 'Capture Contacts. Remember Context. Act at the right time.', eyebrow: 'Personal Relationship Manager', screen: 'v6-home' },
   { slug: 'home', title: 'Capture Contacts. Remember Context. Act at the right time.', eyebrow: 'Personal Relationship Manager', screen: 'profile-rhea' },
+  { slug: '100-days-of-love', title: 'Get Linkist Pro free for 100 days.', eyebrow: '100 Days of Love', screen: 'v6-detail', foot: 'Remember who you meet, why they matter and when to follow up.' },
   { slug: 'experience', title: 'Stop collecting contacts. Start building relationships.', eyebrow: 'The Linkist difference', screen: 'v6-home' },
   { slug: 'how-it-works', title: 'Capture and share. Build relationships. Act and grow.', eyebrow: 'How Linkist works', screen: 'v12-shareready' },
   { slug: 'features', title: 'Easy to use. Intelligent by design.', eyebrow: 'Features', screen: 'v6-home' },

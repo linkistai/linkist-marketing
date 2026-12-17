@@ -14,7 +14,7 @@ import { LEGAL_SOURCE_DEFAULT, checkConsoleLegal, fetchConsoleLegal, type Consol
 
 export const PLANS_TAG = 'console-plans';
 /** Every page that shows a plan, a price, the comparison or the top-ups. They read the plans tag; the webhook lists them for the admin and refreshes them too. */
-export const PLAN_PAGES = ['/', '/pricing', '/teams', '/help', '/features/capture', '/features/teams', '/llms.txt'] as const;
+export const PLAN_PAGES = ['/', '/pricing', '/teams', '/help', '/features/capture', '/features/teams', '/llms.txt', '/100-days-of-love'] as const;
 export const LEGAL_TAG = 'console-legal';
 /** Each legal document has its own tag, so a webhook for one slug refreshes that page and the legal index only. */
 export const legalTag = (slug: ConsoleSlug) => `${LEGAL_TAG}-${slug}`;

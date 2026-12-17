@@ -73,6 +73,22 @@ Use one of these, not both, or each click counts twice:
 - **Ad links.** Each claim carries the landing address's `utm_` values and the click IDs `gclid`, `fbclid` and `li_fat_id`, and the lead email lists them. So give every ad its own `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`.
 - **LinkedIn.** The site's security policy does not yet list the LinkedIn Insight Tag's hosts. Ask the developer to add them before you put the tag in the container.
 
+## 100 Days of Love (preview, D105)
+
+/100-days-of-love sends these to GA4 once it is live, with the same consent rules as the rest of the site:
+
+| Event | When |
+| --- | --- |
+| `love100_header_claim`, `love100_hero_claim`, `love100_value_claim`, `love100_closing_claim`, `love100_sticky_claim` | A claim button, by place |
+| `love100_sheet_open` | The sign-up sheet opens |
+| `love100_google` | Continue with Google |
+| `generate_lead` with `form_name: love100` | The email is accepted, before the app opens |
+| `love100_see_cards` | The link to the NFC cards |
+| `sign_up` with `form_name: love100` | The welcome page, only with `?from=app`, once per browser |
+| `love100_open_app` | Open Linkist on the welcome page |
+
+`sign_up` is the one the ads should optimise for. `love100_sheet_open`, `love100_google`, `generate_lead` and `sign_up` also go to the tag manager's data layer. The app does not send people to the welcome page yet. The ad's own tags (utm_*, gclid, fbclid) go on to the app in the link and are saved with the email.
+
 ## After the button
 
 The steps after these buttons are in the PRM app at prm.linkist.ai, which is a separate app: sign-up, store, checkout and payment. To measure that part of the funnel, the app's developer has to install the same container there and put the class on its buttons.
