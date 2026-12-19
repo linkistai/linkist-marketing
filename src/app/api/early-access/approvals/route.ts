@@ -41,8 +41,8 @@ export async function GET(req: Request) {
       from: process.env['EARLY_ACCESS_FROM'] || 'Linkist <hello@linkist.ai>',
       replyTo: SUPPORT,
       subject: APPROVAL_SUBJECT,
-      text: approvalText(a.name, coupon),
-      html: approvalHtml(a.name, coupon),
+      text: approvalText(a.name, coupon, a.email),
+      html: approvalHtml(a.name, coupon, a.email),
       idempotencyKey: `complimentary-approval-${a.id}`,
     });
     if (!mail.ok) {

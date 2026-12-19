@@ -80,6 +80,13 @@ describe('the approval email for complimentary Pro (owner, 15 December 2026, D10
     expect(approvalText('Aisha', CODE)).toContain(approvalUrl(CODE, 'text'));
   });
 
+  it('fills in the code and the applicant\'s email, like the UAE55 window (D108)', () => {
+    const url = approvalUrl(CODE, 'button', 'a+b@example.com');
+    expect(url).toBe('https://prm.linkist.ai/plans?plan=pro&period=annual&country=AE&coupon=TEST-CODE&email=a%2Bb%40example.com&utm_source=linkist_ai&utm_medium=email&utm_campaign=complimentary_pro&utm_content=approval_email_button');
+    expect(approvalHtml('Aisha', CODE, 'a@example.com')).toContain('coupon=TEST-CODE&amp;email=a%40example.com&amp;utm_source=linkist_ai');
+    expect(approvalText('Aisha', CODE, 'a@example.com')).toContain('&email=a%40example.com&');
+  });
+
   it('escapes the name, which a stranger typed', () => {
     expect(approvalHtml('<a href="https://x.example">A</a>', CODE)).not.toContain('<a href="https://x.example">');
   });
@@ -97,6 +104,7 @@ describe('the approval email for complimentary Pro (owner, 15 December 2026, D10
     expect(await (await call()).json()).toEqual({ ok: true, sent: 2, failed: 0 });
     expect(await (await call()).json()).toEqual({ ok: true, sent: 0, failed: 0 });
     expect(mails.map((m) => m.to[0])).toEqual(['a1@example.com', 'a5@example.com']);
+    expect(mails[0]!.html).toContain('email=a1%40example.com');
     expect(rows[0]!.approval_emailed_at).not.toBeNull();
     expect(rows[1]!.approval_emailed_at).toBeNull();
   });
