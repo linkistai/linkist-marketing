@@ -45,19 +45,24 @@ export const LOVE: LoveOffer = {
   live: false,
   draftOpen: true,
   days: 100,
-  handoff: null,
-  eligibility: null,
+  handoff: 'LOVE100',
+  eligibility: 'New members in the UAE and India',
   closes: null,
-  starts: null,
+  starts: 'when Pro is activated',
   cardAtStart: true,
   chargedFromDay101: true,
-  cancelFree: null,
+  cancelFree: true,
   termsApproved: null,
 };
+
+/** What India pays from day 101 (Surya's flow, 18 December 2026); the Admin Console holds AED and USD prices only. */
+export const LOVE_INDIA_YEARLY = 'INR 5,999';
 
 export const LOVE_PATH = '/100-days-of-love';
 export const LOVE_WELCOME_PATH = `${LOVE_PATH}/welcome`;
 export const LOVE_CAMPAIGN = '100_days_of_love';
+/** The campaign tag on the link to the app, as Surya's flow names it (18 December 2026). */
+export const LOVE_APP_CAMPAIGN = '100daysoflove';
 /** The app, which is what goes on the home screen; linkist.ai is only the website. */
 export const APP_HOST = 'prm.linkist.ai';
 
@@ -74,15 +79,16 @@ export function loveMissing(offer: LoveOffer): string[] {
 export const worthOfDays = (yearly: number, days: number) => Math.round((yearly * days) / 365 / 10) * 10;
 
 /**
- * The app's plans page with Pro chosen and the offer named, so the app issues this person's own voucher (D106). The
- * email is added only at the click. The ad's own tags go along, so the app's reports see the ad and not the website.
- * Null until the app takes the offer: the preview then says where the visitor would go.
+ * The app's plans page with Pro yearly chosen and the campaign named (`offer=LOVE100`), so the app makes this
+ * person's own code from their email (D106; Surya's flow, 18 December 2026). The page never makes or shows a code.
+ * The email is added only at the click. The ad's own tags go along, so the app's reports see the ad and not the
+ * website. Null without a campaign: the preview then says where the visitor would go.
  */
 export function loveAppUrl(offer: LoveOffer, source: Partial<Record<SourceKey, string>>, email?: string): string | null {
   if (!offer.handoff) return null;
-  const q = new URLSearchParams({ plan: 'pro', offer: offer.handoff });
+  const q = new URLSearchParams({ plan: 'pro', period: 'annual', offer: offer.handoff });
   if (email) q.set('email', email);
-  const tags: Record<string, string> = { utm_source: 'linkist_ai', utm_medium: 'website', utm_campaign: LOVE_CAMPAIGN, ...source };
+  const tags: Record<string, string> = { utm_source: 'linkist_ai', utm_medium: 'website', utm_campaign: LOVE_APP_CAMPAIGN, utm_content: 'love100_page', ...source };
   for (const [k, v] of Object.entries(tags)) q.set(k, v);
   return `https://${APP_HOST}/plans?${q.toString()}`;
 }

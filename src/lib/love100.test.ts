@@ -27,7 +27,9 @@ describe('100 Days of Love (D105)', () => {
   it('sends people to the app with the voucher, their email and the ad’s own tags', () => {
     const u = new URL(loveAppUrl(READY, { utm_source: 'meta', utm_campaign: 'popup_teams', fbclid: 'x1' }, 'a+b@example.com')!);
     expect(u.origin + u.pathname).toBe('https://prm.linkist.ai/plans');
-    expect(Object.fromEntries(u.searchParams)).toEqual({ plan: 'pro', offer: '100days', email: 'a+b@example.com', utm_source: 'meta', utm_medium: 'website', utm_campaign: 'popup_teams', fbclid: 'x1' });
+    expect(Object.fromEntries(u.searchParams)).toEqual({ plan: 'pro', period: 'annual', offer: '100days', email: 'a+b@example.com', utm_source: 'meta', utm_medium: 'website', utm_campaign: 'popup_teams', utm_content: 'love100_page', fbclid: 'x1' });
+    // Surya's flow (18 December 2026): Pro yearly, the campaign named, her campaign tag when the ad sends none.
+    expect(Object.fromEntries(new URL(loveAppUrl(LOVE, {}, 'x@y.co')!).searchParams)).toMatchObject({ plan: 'pro', period: 'annual', offer: 'LOVE100', email: 'x@y.co', utm_campaign: '100daysoflove' });
     expect(loveAppUrl({ ...READY, handoff: null }, {})).toBeNull();
   });
 
@@ -51,7 +53,7 @@ describe('100 Days of Love (D105)', () => {
   it('gives each button an event name GA4 accepts, and points the home screen guide at the app', () => {
     const page = readFileSync('src/app/100-days-of-love/page.tsx', 'utf8');
     const places = [...page.matchAll(/<Claim place="([a-z]+)"/g)].map((m) => m[1]);
-    expect(places).toEqual(['header', 'hero', 'value', 'closing', 'sticky']);
+    expect(places).toEqual(['header', 'hero', 'steps', 'closing', 'sticky']);
     for (const p of places) expect(`love100_${p}_claim`).toMatch(GA4_EVENT_NAME);
     expect(readFileSync('src/components/love/HomeScreenGuide.tsx', 'utf8')).not.toContain('Open linkist.ai');
   });
