@@ -11,6 +11,7 @@ interface Row {
   name: string;
   email: string;
   status: string;
+  applied_at: string;
   approval_emailed_at: string | null;
   approval_email_tries: number;
 }
@@ -24,7 +25,8 @@ function world(rows: Row[], opts: { mail?: () => number; markFails?: () => boole
       const cell = r[k as keyof Row];
       if (v.startsWith('eq.')) return String(cell) === v.slice(3);
       if (v === 'is.null') return cell === null;
-      if (v.startsWith('lt.')) return Number(cell) < Number(v.slice(3));
+      if (v === 'not.is.null') return cell !== null;
+      if (v.startsWith('lt.')) return typeof cell === 'number' ? cell < Number(v.slice(3)) : String(cell) < v.slice(3);
       return true;
     });
   vi.stubGlobal(
@@ -51,7 +53,8 @@ function world(rows: Row[], opts: { mail?: () => number; markFails?: () => boole
   return mails;
 }
 
-const row = (id: number, status = 'approved', more: Partial<Row> = {}): Row => ({ id, name: `Aisha ${'x'.repeat(id)}`, email: `a${id}@example.com`, status, approval_emailed_at: null, approval_email_tries: 0, ...more });
+const row = (id: number, status = 'approved', more: Partial<Row> = {}): Row => ({ id, name: `Aisha ${'x'.repeat(id)}`, email: `a${id}@example.com`, status, applied_at: new Date().toISOString(), approval_emailed_at: null, approval_email_tries: 0, ...more });
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 
 describe('the approval email for complimentary Pro (owner, 15 December 2026, D104)', () => {
   beforeEach(() => {
@@ -101,12 +104,34 @@ describe('the approval email for complimentary Pro (owner, 15 December 2026, D10
   it('emails approved applications only, and each one once', async () => {
     const rows = [row(1), row(2, 'pending_review'), row(3, 'declined'), row(4, 'approved', { approval_emailed_at: '2026-12-14T00:00:00Z' }), row(5)];
     const mails = world(rows);
-    expect(await (await call()).json()).toEqual({ ok: true, sent: 2, failed: 0 });
-    expect(await (await call()).json()).toEqual({ ok: true, sent: 0, failed: 0 });
+    expect(await (await call()).json()).toEqual({ ok: true, approved: 0, sent: 2, failed: 0, repeats: 0 });
+    expect(await (await call()).json()).toEqual({ ok: true, approved: 0, sent: 0, failed: 0, repeats: 0 });
     expect(mails.map((m) => m.to[0])).toEqual(['a1@example.com', 'a5@example.com']);
     expect(mails[0]!.html).toContain('email=a1%40example.com');
     expect(rows[0]!.approval_emailed_at).not.toBeNull();
     expect(rows[1]!.approval_emailed_at).toBeNull();
+  });
+
+  it('approves applications after two hours by itself, and leaves declined ones alone (D109)', async () => {
+    const rows = [
+      row(1, 'pending_review', { applied_at: hoursAgo(2.1) }),
+      row(2, 'pending_review', { applied_at: hoursAgo(1.9) }),
+      row(3, 'declined', { applied_at: hoursAgo(30) }),
+      row(4, 'pending_review', { applied_at: hoursAgo(200) }),
+    ];
+    const mails = world(rows);
+    expect(await (await call()).json()).toEqual({ ok: true, approved: 2, sent: 2, failed: 0, repeats: 0 });
+    expect(rows.map((r) => r.status)).toEqual(['approved', 'pending_review', 'declined', 'approved']);
+    expect(mails.map((m) => m.to[0])).toEqual(['a1@example.com', 'a4@example.com']);
+  });
+
+  it('emails someone who applied twice only once', async () => {
+    const rows = [row(1, 'pending_review', { applied_at: hoursAgo(5) }), row(2, 'pending_review', { applied_at: hoursAgo(3), email: 'a1@example.com' })];
+    const mails = world(rows);
+    expect(await (await call()).json()).toEqual({ ok: true, approved: 2, sent: 1, failed: 0, repeats: 1 });
+    expect(await (await call()).json()).toEqual({ ok: true, approved: 0, sent: 0, failed: 0, repeats: 0 });
+    expect(mails).toHaveLength(1);
+    expect(rows.every((r) => r.approval_emailed_at !== null)).toBe(true);
   });
 
   it('sends one email when two runs overlap', async () => {
@@ -119,9 +144,9 @@ describe('the approval email for complimentary Pro (owner, 15 December 2026, D10
     let down = true;
     const rows = [row(1)];
     const mails = world(rows, { mail: () => (down ? 500 : 200) });
-    expect(await (await call()).json()).toEqual({ ok: false, sent: 0, failed: 1 });
+    expect(await (await call()).json()).toEqual({ ok: false, approved: 0, sent: 0, failed: 1, repeats: 0 });
     down = false;
-    expect(await (await call()).json()).toEqual({ ok: true, sent: 1, failed: 0 });
+    expect(await (await call()).json()).toEqual({ ok: true, approved: 0, sent: 1, failed: 0, repeats: 0 });
     expect(mails).toHaveLength(1);
 
     const stuck = [row(1)];

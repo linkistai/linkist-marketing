@@ -123,7 +123,8 @@ export async function markApplicationEmailed(id: number, lead: boolean): Promise
 }
 
 /**
- * Approved applications still owed their email (D104). The team sets status to approved in the Table Editor; the
+ * Approved applications still owed their email (D104). The team sets status to approved in the Table Editor, or the
+ * site does after AUTO_APPROVE_HOURS (D109); the
  * columns come from docs/complimentary-approval-email.sql. After APPROVAL_TRIES failed sends a row is left for the
  * team to look at.
  */
@@ -166,6 +167,31 @@ export async function approvedWithoutEmail(): Promise<ApprovedApplication[] | nu
       ? [{ id: r['id'], name: r['name'], email: r['email'], tries: r['approval_email_tries'] }]
       : [],
   );
+}
+
+/**
+ * Every application waits AUTO_APPROVE_HOURS as "Pending review" and is then approved by itself (management,
+ * 19 December 2026, D109): applicants should feel they were looked at, and the team can still decline one in the
+ * Table Editor before the time is up. Returns how many were approved, or null when the database could not be reached.
+ */
+export const AUTO_APPROVE_HOURS = 2;
+
+export async function autoApproveDue(now: Date): Promise<number | null> {
+  const before = new Date(now.getTime() - AUTO_APPROVE_HOURS * 3_600_000).toISOString();
+  const res = await applications(`status=eq.pending_review&applied_at=lt.${encodeURIComponent(before)}&select=id`, {
+    method: 'PATCH',
+    headers: { prefer: 'return=representation' },
+    body: JSON.stringify({ status: 'approved' }),
+  });
+  const rows: unknown = res ? await res.json().catch(() => null) : null;
+  return Array.isArray(rows) ? rows.length : null;
+}
+
+/** Whether this address has had its approval email already, from an earlier application (someone who applied twice). */
+export async function approvalAlreadySent(email: string): Promise<boolean | null> {
+  const res = await applications(`select=id&email=eq.${encodeURIComponent(email)}&approval_emailed_at=not.is.null&limit=1`);
+  const rows: unknown = res ? await res.json().catch(() => null) : null;
+  return Array.isArray(rows) ? rows.length > 0 : null;
 }
 
 /**
