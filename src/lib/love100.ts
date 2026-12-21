@@ -42,17 +42,17 @@ export interface LoveOffer {
 }
 
 export const LOVE: LoveOffer = {
-  live: false,
-  draftOpen: true,
+  live: true,
+  draftOpen: false,
   days: 100,
   handoff: 'LOVE100',
   eligibility: 'New members in the UAE and India',
-  closes: null,
+  closes: '31 March 2027',
   starts: 'when Pro is activated',
   cardAtStart: true,
   chargedFromDay101: true,
   cancelFree: true,
-  termsApproved: null,
+  termsApproved: true,
 };
 
 /** What India pays from day 101 (Surya's flow, 18 December 2026); the Admin Console holds AED and USD prices only. */
