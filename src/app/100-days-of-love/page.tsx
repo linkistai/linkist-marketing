@@ -105,7 +105,9 @@ export default async function LovePage() {
             </ul>
             <Claim place="hero" className="btn btn--primary btn--lg lv-hero__cta mt-8" />
             <p className="lv-small mt-5 max-w-[52ch]">
-              <strong className="text-white">Payment card required.</strong> {yearly}/year is automatically charged after the 100-day trial, unless you cancel before it ends.{' '}
+              Enjoy 100 days free. Continue at {yearly}/year unless you cancel before your trial ends.
+            </p>
+            <p className="lv-small mt-3">
               <a href="#terms" className="underline underline-offset-4">
                 Offer terms
               </a>
