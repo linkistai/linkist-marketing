@@ -253,7 +253,7 @@ export default async function LovePage() {
             </li>
           </ol>
           <Claim place="steps" className="btn btn--primary btn--lg mt-10" />
-          <p className="lv-small mt-4">Payment card required. {yearly}/year after trial unless cancelled beforehand.</p>
+          <p className="lv-small mt-4">Enjoy 100 days free. Continue at {yearly}/year unless you cancel before your trial ends.</p>
         </div>
       </section>
 
@@ -311,7 +311,7 @@ export default async function LovePage() {
           <p className="ea-text mx-auto mt-5">Experience Linkist Pro free for 100 days.</p>
           <Claim place="closing" className="btn btn--primary btn--lg mt-8" />
           <p className="lv-small mx-auto mt-5 max-w-[46ch]">
-            {zero} today. Payment card required. {yearly}/year after your trial unless cancelled before it ends.
+            Enjoy 100 days free. Continue at {yearly}/year unless you cancel before your trial ends.
           </p>
         </div>
       </section>
