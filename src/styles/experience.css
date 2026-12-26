@@ -98,6 +98,10 @@
   opacity: 0.6;
   margin-bottom: 3px;
 }
+/* Stronger on the light half: at 0.6 the small headings were too faint to read there. */
+.xp-panel--without .xp-label {
+  opacity: 0.7;
+}
 .xp-text {
   font-size: clamp(15px, 1.7vw, 17px);
   font-weight: var(--weight-semibold);
