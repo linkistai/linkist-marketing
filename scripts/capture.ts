@@ -1,98 +1,94 @@
 /**
- * Screen-capture pipeline: real screens from the running product into public/screens (brief, rule 2).
+ * Takes the pictures of the real product that the site shows (brief, rule 2), as listed in captures/manifest.ts.
  *
- *   pnpm capture                 every confirmed screen in captures/manifest.ts
- *   pnpm capture home share      only those names
- *   pnpm capture --public        only screens that need no sign-in (pipeline self-test)
- *   pnpm capture --all           include screens whose path is still marked `confirm`
+ *   pnpm capture                 every screen whose address is confirmed
+ *   pnpm capture home share      only these
+ *   pnpm capture --public        only screens that need no sign-in, to try the script itself
+ *   pnpm capture --all           also the screens still marked `confirm`
  *
- * Sign-in: captures/auth/state.json saved by `pnpm capture:login` (the owner signs in by hand).
- * The product is only read, never modified; nothing is created in the account.
- * Output: captures/raw/<name>-<viewport>.png (gitignored), public/screens/<same>.png, captures/log.json.
+ * It looks and changes nothing: no button is pressed and nothing is made in the account. The other screens need the
+ * session that `pnpm capture:login` keeps. Every picture goes to captures/raw, which git ignores, and to public/screens;
+ * captures/log.json says when each was taken.
  */
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium, type BrowserContext } from '@playwright/test';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import type { BrowserContext, Page } from '@playwright/test';
 import { HOSTS, SHOTS, VIEWPORTS, type Shot } from '../captures/manifest';
+import { fontsReady, withBrowser, withWindow } from './lib/browser';
+import { inProject, run, typed, typedNames } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const statePath = join(root, 'captures/auth/state.json');
-const rawDir = join(root, 'captures/raw');
-const outDir = join(root, 'public/screens');
-const logPath = join(root, 'captures/log.json');
-
-const args = process.argv.slice(2);
-const publicOnly = args.includes('--public');
-const includeUnconfirmed = args.includes('--all');
-const names = args.filter((a) => !a.startsWith('--'));
-
-async function main() {
-  mkdirSync(rawDir, { recursive: true });
-  mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch();
-  const log: Record<string, unknown>[] = existsSync(logPath) ? (JSON.parse(readFileSync(logPath, 'utf8')) as Record<string, unknown>[]) : [];
-  const wanted = SHOTS.filter((s) => (names.length ? names.includes(s.name) : true))
-    .filter((s) => (publicOnly ? s.public : true))
-    .filter((s) => (includeUnconfirmed || names.length ? true : !s.confirm));
-  const needsAuth = wanted.some((s) => !s.public);
-  const storage = existsSync(statePath) ? statePath : undefined;
-  if (needsAuth && !storage) {
-    console.error('capture: no saved session. Run `pnpm capture:login` once, or use --public to test the pipeline without an account.');
-    process.exit(2);
-  }
-  for (const vp of ['phone', 'browser'] as const) {
-    const ctx = await browser.newContext({
-      viewport: { width: VIEWPORTS[vp].width, height: VIEWPORTS[vp].height },
-      deviceScaleFactor: VIEWPORTS[vp].deviceScaleFactor,
-      isMobile: vp === 'phone',
-      hasTouch: vp === 'phone',
-      colorScheme: 'dark',
-      locale: 'en-AE',
-      timezoneId: 'Asia/Dubai',
-      storageState: storage,
-    });
-    for (const shot of wanted) {
-      if (shot.viewport !== 'both' && shot.viewport !== vp) continue;
-      await capture(ctx, shot, vp, log);
-    }
-    await ctx.close();
-  }
-  await browser.close();
-  writeFileSync(logPath, JSON.stringify(log, null, 2) + '\n', 'utf8');
-  console.log(`capture: done, ${wanted.length} screen(s). Log at captures/log.json`);
+type Device = keyof typeof VIEWPORTS;
+interface Taken {
+  file: string;
+  url: string;
+  viewport: Device;
+  at: string;
+  sha: string;
 }
 
-async function capture(ctx: BrowserContext, shot: Shot, vp: 'phone' | 'browser', log: Record<string, unknown>[]) {
-  const page = await ctx.newPage();
-  const file = `${shot.name}-${vp}.png`;
-  const url = `${HOSTS[shot.host]}${shot.path}`;
+const SESSION = inProject('captures/auth/state.json');
+const LOG = inProject('captures/log.json');
+/** Nothing may move, blink or scroll in a picture. */
+const STILL = '*, *::before, *::after { animation: none !important; caret-color: transparent !important; transition: none !important; } ::-webkit-scrollbar { display: none; }';
+
+function wanted(): Shot[] {
+  const only = typed.includes('--public');
+  const unsure = typed.includes('--all') || typedNames.length > 0;
+  return SHOTS.filter((shot) => (typedNames.length === 0 || typedNames.includes(shot.name)) && (shot.public || !only) && (unsure || !shot.confirm));
+}
+
+async function photograph(page: Page, shot: Shot, url: string): Promise<Buffer> {
+  await page.goto(url, { waitUntil: 'networkidle' });
+  if (!shot.public && /\/(login|UnifiedAuth)/.test(page.url())) throw new Error('the session has run out, so the app asked for a sign-in. Run pnpm capture:login');
+  await page.getByText(shot.waitFor).first().waitFor({ timeout: 20_000 });
+  await page.addStyleTag({ content: STILL });
+  await fontsReady(page);
+  await page.waitForTimeout(400);
+  return page.screenshot({ fullPage: shot.fullPage ?? false, mask: (shot.mask ?? []).map((part) => page.locator(part)), maskColor: '#262627' });
+}
+
+/** Takes one screen. A screen that fails is reported and the others go on. */
+async function take(context: BrowserContext, shot: Shot, viewport: Device): Promise<Taken | undefined> {
+  const file = `${shot.name}-${viewport}.png`;
+  const url = HOSTS[shot.host] + shot.path;
+  const page = await context.newPage();
   try {
-    await page.goto(url, { waitUntil: 'networkidle' });
-    if (!shot.public && /\/(login|UnifiedAuth)/.test(page.url())) throw new Error('redirected to sign-in: the saved session has expired, run pnpm capture:login');
-    await page.getByText(shot.waitFor, { exact: false }).first().waitFor({ timeout: 20_000 });
-    await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } ::-webkit-scrollbar { display: none; }' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(400);
-    const mask = (shot.mask ?? []).map((sel) => page.locator(sel));
-    const raw = join(rawDir, file);
-    await page.screenshot({ path: raw, fullPage: shot.fullPage ?? false, mask, maskColor: '#262627' });
-    copyFileSync(raw, join(outDir, file));
-    const sha = createHash('sha256').update(readFileSync(raw)).digest('hex').slice(0, 12);
-    const i = log.findIndex((e) => e['file'] === file);
-    const entry = { file, url, viewport: vp, at: new Date().toISOString(), sha };
-    if (i >= 0) log[i] = entry;
-    else log.push(entry);
-    console.log(`  ok ${file}  (${url}, ${vp})`);
-  } catch (err) {
-    console.error(`  failed ${file}: ${(err as Error).message}`);
+    const picture = await photograph(page, shot, url);
+    for (const folder of ['captures/raw', 'public/screens']) writeFileSync(inProject(folder, file), picture);
+    console.log(`${file} from ${url}`);
+    return { file, url, viewport, at: new Date().toISOString(), sha: createHash('sha256').update(picture).digest('hex').slice(0, 12) };
+  } catch (error) {
+    console.error(`${file} failed: ${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
   } finally {
     await page.close();
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+run(async () => {
+  const shots = wanted();
+  const session = existsSync(SESSION) ? SESSION : undefined;
+  if (!session && shots.some((shot) => !shot.public)) {
+    console.error('capture: these screens need a sign-in. Run pnpm capture:login once, or use --public.');
+    return 1;
+  }
+  for (const folder of ['captures/raw', 'public/screens']) mkdirSync(inProject(folder), { recursive: true });
+
+  const log = new Map((existsSync(LOG) ? (JSON.parse(readFileSync(LOG, 'utf8')) as Taken[]) : []).map((entry) => [entry.file, entry]));
+  await withBrowser(async (browser) => {
+    for (const device of ['phone', 'browser'] as const) {
+      const { width, height, deviceScaleFactor } = VIEWPORTS[device];
+      const phone = device === 'phone';
+      const options = { viewport: { width, height }, deviceScaleFactor, isMobile: phone, hasTouch: phone, colorScheme: 'dark', locale: 'en-AE', timezoneId: 'Asia/Dubai', storageState: session } as const;
+      await withWindow(browser, options, async (context) => {
+        for (const shot of shots.filter(({ viewport }) => viewport === 'both' || viewport === device)) {
+          const taken = await take(context, shot, device);
+          if (taken) log.set(taken.file, taken);
+        }
+      });
+    }
+  });
+  writeFileSync(LOG, `${JSON.stringify([...log.values()], null, 2)}\n`);
+  console.log(`capture: ${shots.length} screen(s) tried, see captures/log.json`);
+  return 0;
 });

@@ -36,7 +36,7 @@ export default function HowItWorksPage() {
         ctas={
           <>
             <StartFree href={J.how_it_works_hero_start_now} />
-            <TextLink href="#stage-1">Start at stage 1</TextLink>
+            <TextLink href="#stage-1">See the first stage</TextLink>
           </>
         }
         side={

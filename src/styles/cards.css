@@ -1,0 +1,434 @@
+/* The NFC cards, the stage cards and the use-case picture cards. */
+@layer components {
+  /*
+   * NFC cards page (D38): the three materials revolve on a ring, a full turn every 24 s, fronts and
+   * backs passing by; nothing lifts, flips or pops. The ring tilts towards the pointer on desktop
+   * (CardDeck sets --tx and --ty).
+   */
+  .carddeck {
+    position: relative;
+    width: min(100%, 440px);
+    aspect-ratio: 1 / 1;
+    margin-inline: auto;
+    perspective: 1100px;
+  }
+  .carddeck__scene {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(-8deg + var(--ty, 0deg))) rotateY(var(--tx, 0deg));
+    transition: transform 700ms var(--ease-out);
+  }
+  .carddeck__ring {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: deck-revolve 24s linear infinite;
+  }
+  .carddeck__card {
+    position: absolute;
+    left: 15%;
+    top: 50%;
+    width: 70%;
+    transform-style: preserve-3d;
+    transform: translateY(-50%) rotateY(var(--a)) translateZ(170px);
+  }
+  .carddeck__card--1 {
+    --a: 0deg;
+  }
+  .carddeck__card--2 {
+    --a: 120deg;
+  }
+  .carddeck__card--3 {
+    --a: 240deg;
+  }
+  @media (max-width: 767px) {
+    .carddeck__card {
+      transform: translateY(-50%) rotateY(var(--a)) translateZ(120px);
+    }
+  }
+  @keyframes deck-revolve {
+    from {
+      transform: rotateY(0deg);
+    }
+    to {
+      transform: rotateY(-360deg);
+    }
+  }
+  html[data-motion='off'] .carddeck__ring {
+    animation: none;
+  }
+
+  /*
+   * Stage cards (D51, from linkist-homepage-v1.html): three cards, each a numbered badge, the
+   * stage's phone, the stage name and one line. The lifted one carries the crimson badge and
+   * title and a deeper shadow; no crimson ring (D42).
+   */
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    align-items: end;
+    max-width: 1100px;
+    margin-inline: auto;
+    padding: 12px 0 0;
+    list-style: none;
+  }
+  .stages__item {
+    display: flex;
+  }
+  .stagecard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 24px 22px 26px;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition:
+      transform 450ms var(--ease-out),
+      box-shadow 450ms var(--ease-out),
+      border-color 300ms;
+  }
+  .stagecard:hover {
+    border-color: var(--color-line-strong);
+  }
+  .stagecard[data-active='true'] {
+    transform: translateY(-14px) scale(1.03);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      var(--shadow-float);
+    z-index: 1;
+  }
+  .stagecard__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .stagecard__badge {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    transition:
+      background-color 300ms,
+      color 300ms,
+      border-color 300ms;
+  }
+  .stagecard[data-active='true'] .stagecard__badge {
+    background: var(--brand-crimson);
+    border-color: transparent;
+    color: #fff;
+  }
+  .stagecard__phone {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+  }
+  .stagecard__phone .phone {
+    max-width: 240px;
+  }
+  .stagecard__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+    transition: color 300ms;
+  }
+  .stagecard[data-active='true'] .stagecard__title {
+    color: var(--color-accent-ink);
+  }
+  .stagecard__arrow {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 200ms,
+      transform 200ms;
+  }
+  .stagecard:hover .stagecard__arrow,
+  .stagecard:focus-visible .stagecard__arrow {
+    opacity: 1;
+    transform: none;
+  }
+  .stagecard__desc {
+    margin-top: 6px;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  html[data-motion='on'] .flow[data-in='false'] .stages__item {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  html[data-motion='on'] .stages__item {
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+    transition-delay: calc(var(--i) * 120ms);
+  }
+  @media (max-width: 900px) {
+    .stages {
+      grid-template-columns: 1fr;
+      max-width: 420px;
+      gap: 20px;
+    }
+    .stagecard[data-active='true'] {
+      transform: none;
+    }
+  }
+
+  /* Use-case picture cards (D51): a 4:3 screen crop and the short title with an arrow. */
+  .uc-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    max-width: 1140px;
+    margin-inline: auto;
+    padding: 0;
+    list-style: none;
+  }
+  .uc-grid__item {
+    display: flex;
+    flex: 1 1 300px;
+    max-width: 360px;
+  }
+  .uc {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 18px 18px 22px;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition:
+      transform 300ms var(--ease-out),
+      border-color 300ms;
+  }
+  .uc:hover,
+  .uc:focus-visible {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--brand-crimson) 70%, var(--color-line));
+  }
+  .uc__shot {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #141413;
+    margin-bottom: 16px;
+  }
+  .uc__shot img {
+    object-fit: cover;
+    object-position: top;
+  }
+  .uc__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+  }
+  .uc__arrow {
+    flex: none;
+    color: var(--color-accent-ink);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 200ms,
+      transform 200ms;
+  }
+  .uc:hover .uc__arrow,
+  .uc:focus-visible .uc__arrow {
+    opacity: 1;
+    transform: none;
+  }
+  @media (max-width: 640px) {
+    .uc-grid__item {
+      flex-basis: 100%;
+      max-width: 440px;
+    }
+  }
+
+  /* NFC card visualiser: three materials as tilted cards with a specular sweep on hover. */
+  .nfc-wrap {
+    container-type: inline-size;
+  }
+  .nfc {
+    position: relative;
+    aspect-ratio: 1.586;
+    border-radius: 6.5% / 10.3%;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: var(--shadow-float);
+    transform: perspective(900px) rotateX(6deg) rotateY(-10deg);
+    transition: transform 400ms var(--ease-out);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .nfc:hover,
+  .nfc:focus-within {
+    transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(-4px);
+  }
+  .nfc--pvc {
+    background: linear-gradient(135deg, #2b2b2c 0%, #151515 60%, #1f1f20 100%);
+  }
+  .nfc--wood {
+    background:
+      repeating-linear-gradient(98deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px),
+      linear-gradient(135deg, #7a5233 0%, #5a3a22 55%, #6d472c 100%);
+  }
+  .nfc--metal {
+    background: linear-gradient(120deg, #5a5a5c 0%, #2c2c2e 35%, #6a6a6d 60%, #26262a 100%);
+  }
+  .nfc--founders {
+    background: linear-gradient(135deg, #3a1218 0%, #1c0c0e 60%, #2a1014 100%);
+  }
+  .nfc::after {
+    content: '';
+    position: absolute;
+    inset: -40% -60%;
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+    transform: translateX(-60%);
+    transition: transform 900ms var(--ease-out);
+    pointer-events: none;
+  }
+  .nfc:hover::after,
+  .nfc:focus-within::after {
+    transform: translateX(60%);
+  }
+  .nfc__mark {
+    position: absolute;
+    left: 7%;
+    top: 11%;
+    width: 11%;
+    height: auto;
+  }
+  .nfc__name {
+    position: absolute;
+    left: 7%;
+    bottom: 22%;
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    font-size: clamp(11px, 4cqw, 18px);
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: -0.01em;
+  }
+  .nfc__meta {
+    position: absolute;
+    left: 7%;
+    bottom: 11%;
+    font-family: var(--font-body);
+    font-size: clamp(8px, 2.6cqw, 12px);
+    color: rgba(255, 255, 255, 0.6);
+  }
+  /* Rendered faces (D35): the picture carries the mark, chip and wave; the box only clips the sweep and holds the name. */
+  .nfc--img {
+    aspect-ratio: 1.55;
+    border-radius: 5% / 8%;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+  }
+  .nfc__face {
+    object-fit: contain;
+    user-select: none;
+  }
+  .nfc--img .nfc__name,
+  .nfc--img .nfc__meta {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+  .nfc--back {
+    aspect-ratio: 1.55;
+    border-radius: 5% / 8%;
+  }
+  .nfc__meta--right {
+    left: auto;
+    right: 8%;
+    bottom: 11%;
+  }
+  /* Two-sided cards (the deck): a front and a back plane, each hiding its reverse. */
+  .face3d {
+    backface-visibility: hidden;
+  }
+  .face3d--back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+  }
+  /* On the deck a card lies in its plane; the ring does the turning. */
+  .carddeck .nfc,
+  .carddeck .nfc:hover,
+  .carddeck .nfc:focus-within {
+    transform: none;
+  }
+
+  /*
+   * An upright card (D42): the landscape render turned a quarter inside a portrait box, the mark
+   * and the name laid over it upright.
+   */
+  .nfc-portrait {
+    position: relative;
+    aspect-ratio: 1 / 1.55;
+    width: 100%;
+    container-type: inline-size;
+  }
+  .nfc-portrait__face {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 155%;
+  }
+  /* Outranks the deck's "no transform on cards" rule, which would otherwise undo the quarter turn. */
+  .nfc-portrait__face,
+  .nfc-portrait__face:hover {
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+  .nfc-portrait__mark {
+    position: absolute;
+    left: 11%;
+    top: 7%;
+    width: 17%;
+    height: auto;
+  }
+  .nfc-portrait__text {
+    position: absolute;
+    left: 11%;
+    right: 11%;
+    bottom: 26%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nfc-portrait__text .nfc__name,
+  .nfc-portrait__text .nfc__meta {
+    position: static;
+    font-size: clamp(11px, 6.4cqw, 20px);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+  .nfc-portrait__text .nfc__meta {
+    font-size: clamp(8px, 4.2cqw, 13px);
+  }
+}
+
+html[data-motion='off'] .stagecard,
+html[data-motion='off'] .stages__item,
+html[data-motion='off'] .nfc,
+html[data-motion='off'] .nfc::after {
+  transition-duration: 200ms !important;
+  transition-delay: 0ms !important;
+}

@@ -1,22 +1,17 @@
 /**
- * Layout rules from brief 10 that axe does not cover, against a running site:
- *   - every control at least 44 x 44 px (inline links inside running text are exempt, as WCAG allows)
- *   - the floating assistant launcher never covers the footer's last row or the hero controls
+ * Two rules of brief 10 that axe does not know, tried on the running site, and one more:
+ *   - every control is at least 44 x 44 px (links in running text are excused, as WCAG allows); smaller ones are warnings
+ *   - the round button of the assistant never lies over the controls of the hero or the last row of the footer
+ *   - no page scrolls sideways
  *
- *   pnpm layout            all routes from src/app/sitemap.ts
- *   pnpm layout / /help    only those
+ *   pnpm layout            every route of the sitemap
+ *   pnpm layout / /help    only these
  */
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { ROUTES } from '../src/app/sitemap';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const base = (process.env['REVIEW_BASE_URL'] ?? 'http://localhost:3200').replace(/\/$/, '');
-const only = process.argv.slice(2).filter((a) => a.startsWith('/'));
-const routes = only.length ? only : [...ROUTES];
-const SCAN = readFileSync(join(root, 'scripts/lib/layout-scan.js'), 'utf8');
+import { openRoute, routesOr, windowOf, withBrowser, withWindow } from './lib/browser';
+import { inProject, run } from './lib/script';
 
 interface Box {
   x: number;
@@ -24,52 +19,58 @@ interface Box {
   w: number;
   h: number;
 }
+type Control = Box & { name: string };
+/** What scripts/lib/layout-scan.js reports about the part of the page in view. */
 interface Scan {
   small: { tag: string; name: string; w: number; h: number }[];
   launcher: Box | null;
   footerRow: Box | null;
-  footerControls: (Box & { name: string })[];
-  heroControls: (Box & { name: string })[];
-  /** How far the page scrolls sideways; anything over a pixel is a layout bug. */
+  footerControls: Control[];
+  heroControls: Control[];
+  /** How many pixels the page scrolls sideways. */
   sideways: number;
 }
 
-const overlaps = (a: Box | null, b: Box | null) => !!a && !!b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const WIDTHS = [390, 768, 1024, 1280, 1440];
+const SCAN = readFileSync(inProject('scripts/lib/layout-scan.js'), 'utf8');
+const scan = (page: Page) => page.evaluate<Scan>(SCAN);
 
-async function main() {
-  const browser = await chromium.launch();
-  const problems: string[] = [];
-  const warnings: string[] = [];
-  for (const width of WIDTHS) {
-    const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, isMobile: width < 768, hasTouch: width < 768 });
-    for (const route of routes) {
-      const page = await ctx.newPage();
-      await page.goto(`${base}${route}?motion=off`, { waitUntil: 'load', timeout: 60_000 });
-      await page.waitForTimeout(400);
-      const top = await page.evaluate<Scan>(SCAN);
-      if (top.sideways > 1) problems.push(`${route} @${width}: the page scrolls ${top.sideways} px sideways`);
-      if (top.small.length) warnings.push(`${route} @${width}: ${top.small.length} control(s) under 44 px: ${top.small.slice(0, 4).map((s) => `${s.tag} "${s.name}" ${s.w}x${s.h}`).join('; ')}${top.small.length > 4 ? '; ...' : ''}`);
-      for (const c of top.heroControls) if (overlaps(top.launcher, c)) problems.push(`${route} @${width}: the assistant launcher covers the hero control "${c.name}"`);
-      // At the bottom of the page (instant scroll, so smooth scrolling cannot leave the page mid-way) the
-      // launcher must sit clear of every control in the footer's last row.
-      await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })");
-      await page.waitForTimeout(400);
-      const bottom = await page.evaluate<Scan>(SCAN);
-      for (const c of bottom.footerControls) if (overlaps(bottom.launcher, c)) problems.push(`${route} @${width}: the assistant launcher covers the footer control "${c.name}"`);
-      if (!bottom.footerControls.length && overlaps(bottom.launcher, bottom.footerRow)) problems.push(`${route} @${width}: the assistant launcher covers the footer's last row`);
-      await page.close();
-    }
-    await ctx.close();
-  }
-  await browser.close();
-  for (const w of warnings) console.log(`warn ${w}`);
-  for (const p of problems) console.log(`FAIL ${p}`);
-  console.log(`layout: ${routes.length} routes at ${WIDTHS.length} widths, ${warnings.length} warning(s), ${problems.length} problem(s)`);
-  process.exit(problems.length ? 1 : 0);
+const touches = (a: Box, b: Box) => Math.max(a.x, b.x) < Math.min(a.x + a.w, b.x + b.w) && Math.max(a.y, b.y) < Math.min(a.y + a.h, b.y + b.h);
+const covered = ({ launcher }: Scan, controls: Control[]) => (launcher ? controls.filter((control) => touches(launcher, control)).map(({ name }) => name) : []);
+
+async function check(page: Page) {
+  const top = await scan(page);
+  const problems = covered(top, top.heroControls).map((name) => `the assistant lies over "${name}" in the hero`);
+  if (top.sideways > 1) problems.push(`the page scrolls ${top.sideways} px sideways`);
+
+  // Without the smooth scrolling, which could still be on its way at the time of the second scan.
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  const end = await scan(page);
+  const last = end.footerControls.length > 0 ? end.footerControls : end.footerRow ? [{ ...end.footerRow, name: 'the last row' }] : [];
+  problems.push(...covered(end, last).map((name) => `the assistant lies over "${name}" in the footer`));
+
+  const few = top.small.slice(0, 4).map(({ tag, name, w, h }) => `${tag} "${name}" ${w}x${h}`);
+  return { problems, warning: top.small.length ? `${top.small.length} control(s) under 44 px: ${few.join('; ')}${top.small.length > 4 ? '; and more' : ''}` : '' };
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() =>
+  withBrowser(async (browser) => {
+    const routes = routesOr(ROUTES);
+    const warnings: string[] = [];
+    const failures: string[] = [];
+    for (const width of WIDTHS)
+      await withWindow(browser, windowOf(width, width < 768 ? 844 : 900), async (context) => {
+        for (const route of routes) {
+          const page = await openRoute(context, route);
+          const { problems, warning } = await check(page);
+          if (warning) warnings.push(`warn ${route} at ${width} px: ${warning}`);
+          failures.push(...problems.map((problem) => `FAIL ${route} at ${width} px: ${problem}`));
+          await page.close();
+        }
+      });
+    for (const line of [...warnings, ...failures]) console.log(line);
+    console.log(`layout: ${routes.length} routes at ${WIDTHS.length} widths, ${warnings.length} warning(s), ${failures.length} problem(s)`);
+    return failures.length;
+  }),
+);

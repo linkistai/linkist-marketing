@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Toc } from '@/components/Toc';
+import { longDate } from '@/lib/dates';
 import { getLegal, getLiveLegalDoc, renderLegal } from '@/lib/legal';
 import { pageMeta } from '@/lib/site';
 
@@ -17,8 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!d) return {};
   return pageMeta(d.title, d.summary, `/legal/${d.slug}`, { image: '/og/legal.png', noindex: d.status === 'draft' });
 }
-
-const fmt = (d: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 
 /** One document (v2): dated header, a status box for drafts, the 760 px body with sticky contents and all documents at the side. */
 export default async function LegalDocPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,7 +46,7 @@ export default async function LegalDocPage({ params }: { params: Promise<{ slug:
             </p>
             {d.status === 'published' ? (
               <p className="mt-5 max-w-[760px] text-[13px] leading-[1.6] text-muted">
-                Version {d.version || '1'}, effective {fmt(d.effective)}.{' '}
+                Version {d.version || '1'}, effective {longDate(d.effective)}.{' '}
                 {d.source ? (
                   <>
                     Reproduced as published by RatioX Labs DWC-LLC at{' '}
@@ -62,7 +61,7 @@ export default async function LegalDocPage({ params }: { params: Promise<{ slug:
               </p>
             ) : (
               <div className="outcome mt-6 max-w-[760px]" role="note">
-                <p className="outcome__label">Draft of {fmt(d.updated)}, not in force</p>
+                <p className="outcome__label">Draft of {longDate(d.updated)}, not in force</p>
                 <p className="mt-1.5 text-sm leading-[1.6] text-soft">
                   Written from the earlier published terms and privacy policy, the store and the product. {d.placeholders} item{d.placeholders === 1 ? '' : 's'} marked for counsel. Until counsel signs it off, the published documents govern.
                 </p>

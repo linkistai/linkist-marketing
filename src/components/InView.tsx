@@ -1,31 +1,21 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { onScreen } from '@/motion/onScreen';
 
-/** Sets data-inview on a wrapper when it scrolls into view, so CSS can play an entrance once. */
-export function InView({ children, className = '', threshold = 0.25, as: Tag = 'div', once = true, ...rest }: { children: ReactNode; className?: string; threshold?: number; as?: 'div' | 'ul'; once?: boolean } & Record<string, unknown>) {
-  const ref = useRef<HTMLDivElement & HTMLUListElement>(null);
+/** A wrapper whose data-inview turns "true", for good, the first time a quarter of it shows, so its styles can play an entrance once. */
+export function InView({ className, children }: { className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      el?.setAttribute('data-inview', 'true');
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e?.isIntersecting) {
-          el.setAttribute('data-inview', 'true');
-          if (once) io.disconnect();
-        } else if (!once) el.setAttribute('data-inview', 'false');
-      },
-      { threshold },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold, once]);
+    const el = box.current;
+    if (!el) return;
+    return onScreen(el, 0.25, (visible) => {
+      if (visible) el.dataset['inview'] = 'true';
+    });
+  }, []);
   return (
-    <Tag ref={ref} className={className} data-inview="false" {...rest}>
+    <div ref={box} className={className} data-inview="false">
       {children}
-    </Tag>
+    </div>
   );
 }

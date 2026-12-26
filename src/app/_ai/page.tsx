@@ -60,7 +60,7 @@ export default function AiPage() {
           {AI_CAPABILITIES.map((c, i) => {
             const Icon = ICONS[i] ?? Sparkles;
             return (
-              <article key={c.title} className="card sweep sweep--neutral lift flex flex-col p-6">
+              <article key={c.title} className="card lift flex flex-col p-6">
                 <span className="inline-grid h-10 w-10 place-items-center rounded-full" style={{ background: 'color-mix(in srgb, var(--brand-crimson) 22%, transparent)', color: 'var(--brand-coral)' }}>
                   <Icon size={18} aria-hidden="true" />
                 </span>
@@ -99,7 +99,7 @@ export default function AiPage() {
         </div>
       </Section>
 
-      <Section tone="lifted" id="rules">
+      <Section tone="charcoal" id="rules">
         <SectionHead eyebrow="The rules" title={<>What the Terms and Privacy <span className="em-coral">bind</span> Linkist to.</>} lede="Each rule cites its section. T is Part 1, the terms of use; P is Part 2, privacy." center />
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal="rise" data-reveal-stagger="0.05">
           {AI_RULES.map((r) => (

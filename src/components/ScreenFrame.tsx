@@ -1,78 +1,73 @@
 import Image from 'next/image';
-import type { ReactNode } from 'react';
-import { InView } from '@/components/InView';
+import { cx } from '@/lib/cx';
+import { InView } from './InView';
 
-/**
- * Phone or browser frame. `src` must be a real capture from public/screens (rule 2), or, with
- * `preview`, a labelled render from the approved prototype. With no capture yet the
- * frame shows a pending state, never a mock. Real captures leave room for a status band above
- * the image; prototype previews carry their own status bar, so `full` lets them fill the screen.
- */
-export function ScreenFrame({
-  kind,
-  src,
-  alt,
-  priority,
-  className = '',
-  url = 'prm.linkist.ai',
-  preview,
-  full,
-  tall,
-  children,
-}: {
-  kind: 'phone' | 'browser';
-  src?: string;
-  alt: string;
-  priority?: boolean;
-  className?: string;
-  url?: string;
-  /** Marks a design-preview render; the section it sits in carries the PreviewNote (D55). */
-  preview?: boolean;
-  /** The image includes its own status bar; fill the whole screen. */
-  full?: boolean;
-  /** A full-length capture (pixel size): it scrolls inside the phone instead of being cropped. */
-  tall?: { readonly w: number; readonly h: number };
-  children?: ReactNode;
-}) {
-  const img = src ? (
-    <Image src={src} alt={alt} fill sizes={kind === 'phone' ? '(max-width: 640px) 80vw, 320px' : '(max-width: 1024px) 100vw, 760px'} priority={priority} style={{ objectFit: 'cover', objectPosition: 'top' }} />
-  ) : (
-    <div className="screen-pending" role="img" aria-label={`${alt} (capture pending)`}>
-      <span>
-        Real screen capture pending
-        <br />
-        <span className="font-body text-[10px]">{alt}</span>
-      </span>
-    </div>
-  );
-  if (kind === 'phone') {
+/** Pixel size of a full-length capture. */
+interface Size {
+  readonly w: number;
+  readonly h: number;
+}
+
+interface Shot {
+  /** An image from public/screens: a real capture, or a labelled preview of the approved design (rule 2). */
+  readonly src?: string;
+  readonly alt: string;
+  readonly priority?: boolean;
+  readonly className?: string;
+}
+
+interface PhoneShot extends Shot {
+  /** A design preview. It draws its own status bar, so it fills the screen; a real capture leaves room for one. */
+  readonly preview?: boolean;
+  /** The whole length of a long screen, which then scrolls inside the phone. */
+  readonly tall?: Size;
+}
+
+/** Holds the place of a screen nobody has captured yet, in words. The site never shows a mock-up instead. */
+function NotCaptured({ alt }: { alt: string }) {
+  return <p className="screen-pending">Not captured yet: {alt}</p>;
+}
+
+function PhoneScreen({ src, alt, priority, preview, tall }: PhoneShot) {
+  const sizes = '(max-width: 640px) 80vw, 320px';
+  if (!src) return <NotCaptured alt={alt} />;
+  if (tall)
     return (
-      <div className={`phone ${className}`}>
-        <div className="phone__notch" aria-hidden="true" />
-        <div className="phone__screen">
-          {src && tall ? (
-            <div className="phone__scroll" tabIndex={0} role="region" aria-label={`${alt}. Scrolls.`} data-lenis-prevent>
-              <Image src={src} alt={alt} width={tall.w} height={tall.h} sizes="(max-width: 640px) 80vw, 320px" priority={priority} className="block h-auto w-full" />
-            </div>
-          ) : src ? <div className={`phone__img ${full || preview ? 'phone__img--full' : ''}`}>{img}</div> : img}
-          {children}
-        </div>
+      <div className="phone__scroll" role="region" aria-label={`${alt}. Scrolls.`} tabIndex={0} data-lenis-prevent>
+        <Image src={src} alt={alt} width={tall.w} height={tall.h} sizes={sizes} priority={priority} className="block h-auto w-full" />
       </div>
     );
-  }
   return (
-    <InView className="browser-wrap">
-      <div className={`browser ${className}`}>
+    <div className={cx('phone__img', preview && 'phone__img--full')}>
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />
+    </div>
+  );
+}
+
+/** An app screen in a phone. */
+export function PhoneFrame({ className, ...shot }: PhoneShot) {
+  return (
+    <div className={cx('phone', className)}>
+      <div className="phone__notch" aria-hidden="true" />
+      <div className="phone__screen">
+        <PhoneScreen {...shot} />
+      </div>
+    </div>
+  );
+}
+
+/** An app screen in a browser window, which settles into place the first time it shows. */
+export function BrowserFrame({ src, alt, priority, className }: Shot) {
+  return (
+    <InView>
+      <div className={cx('browser', className)}>
         <div className="browser__bar" aria-hidden="true">
-          <span className="browser__dot" />
-          <span className="browser__dot" />
-          <span className="browser__dot" />
-          <span className="browser__url">{url}</span>
+          {[1, 2, 3].map((n) => (
+            <span key={n} className="browser__dot" />
+          ))}
+          <span className="browser__url">prm.linkist.ai</span>
         </div>
-        <div className="browser__screen">
-          {img}
-          {children}
-        </div>
+        <div className="browser__screen">{src ? <Image src={src} alt={alt} fill sizes="(max-width: 1024px) 100vw, 760px" priority={priority} className="object-cover object-top" /> : <NotCaptured alt={alt} />}</div>
       </div>
     </InView>
   );

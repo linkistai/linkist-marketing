@@ -2,19 +2,16 @@
 
 import Link from 'next/link';
 import { Check, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type MouseEvent as ReactMouseEvent } from 'react';
-import { Turnstile } from '@/components/forms/Turnstile';
+import { useEffect, useRef, useState, type InputHTMLAttributes, type MouseEvent as ReactMouseEvent } from 'react';
+import { HumanCheck } from '@/components/forms/HumanCheck';
+import { PostForm } from '@/components/forms/PostForm';
+import { adTags } from '@/components/forms/adTags';
+import { useSend } from '@/components/forms/useSend';
 import { CTA_CLASS, J, cta } from '@/content/journeys';
-import { EARLY_ACCESS, SOURCE_KEYS, activationUrl, type Closed } from '@/lib/early-access';
+import { EARLY_ACCESS, activationUrl, type Closed } from '@/lib/early-access';
 import { ga4Event, track } from '@/lib/tracking';
 
 type Done = { name: string; email: string; emailed: boolean };
-type State =
-  | { kind: 'idle' }
-  | { kind: 'busy' }
-  | { kind: 'done'; done: Done }
-  | { kind: 'closed'; closed: Closed }
-  | { kind: 'error'; message: string; fields?: Record<string, string> };
 
 /**
  * The claim card and its confirmation (Linkist's early access design, D77; Liju's notes v2.1 and RatioX Labs'
@@ -23,74 +20,44 @@ type State =
  * with the coupon applied and the email filled in. When the places are gone or the date has passed, the card
  * says so instead of showing the form.
  */
-export function ClaimForm({ closed }: { closed: Closed | null }) {
-  const [state, setState] = useState<State>(closed ? { kind: 'closed', closed } : { kind: 'idle' });
-  const [token, setToken] = useState('');
-  const [resetSignal, setResetSignal] = useState(0);
-  const onToken = useCallback((t: string) => setToken(t), []);
+export function ClaimForm({ closed: closedAlready }: { closed: Closed | null }) {
+  const { send, sending, problem, check } = useSend<Done & { closed: Closed }>('/api/early-access');
+  const [closed, setClosed] = useState(closedAlready);
+  const [done, setDone] = useState<Done | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (state.kind === 'done' && dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, [state]);
+    if (done && !dialog.current?.open) dialog.current?.showModal();
+  }, [done]);
 
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const claim = async (form: FormData) => {
     // Every press of the card's button, whether or not the claim goes through (D92).
     ga4Event('uae55_card_claim');
-    const fd = new FormData(e.currentTarget);
-    const params = new URLSearchParams(window.location.search);
-    const source: Record<string, string> = {};
-    for (const k of SOURCE_KEYS) {
-      const v = params.get(k);
-      if (v) source[k] = v.slice(0, 200);
-    }
-    const value = (k: string) => String(fd.get(k) ?? '');
-    const payload = {
-      name: value('name'),
-      email: value('email'),
-      website: value('website'),
-      turnstile: token,
-      source,
-    };
-    setState({ kind: 'busy' });
-    try {
-      const res = await fetch('/api/early-access', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-      const data = (await res.json()) as Partial<Done> & { ok?: boolean; error?: string; errors?: Record<string, string>; closed?: Closed };
-      if (res.ok && data.ok && data.email) {
-        setState({ kind: 'done', done: { name: data.name ?? payload.name, email: data.email, emailed: !!data.emailed } });
-        track({ event: 'generate_lead', form_name: 'early_access_uae55' });
-        // GA4 gets the claim straight from the site, since the container has no GA4 event tag for it (D92).
-        ga4Event('generate_lead', { form_name: 'early_access_uae55' });
-      } else if (res.status === 410 && data.closed) {
-        setState({ kind: 'closed', closed: data.closed });
-      } else {
-        setState({ kind: 'error', message: data.error ?? 'Please check the highlighted fields.', fields: data.errors });
-        setResetSignal((n) => n + 1);
-      }
-    } catch {
-      setState({ kind: 'error', message: 'Could not reach the server. Try again in a minute.' });
-      setResetSignal((n) => n + 1);
-    }
+    const { name, email, website } = Object.fromEntries(form) as Record<string, string>;
+    const reply = await send({ name, email, website, source: adTags() });
+    if (reply.closed) setClosed(reply.closed);
+    if (!reply.ok) return;
+    setDone({ name: reply.name ?? name ?? '', email: reply.email ?? email ?? '', emailed: reply.emailed === true });
+    track({ event: 'generate_lead', form_name: 'early_access_uae55' });
+    // GA4 gets the claim straight from the site, since the container has no GA4 event tag for it (D92).
+    ga4Event('generate_lead', { form_name: 'early_access_uae55' });
   };
 
-  const fe = state.kind === 'error' ? (state.fields ?? {}) : {};
+  const wrong = problem?.fields ?? {};
   return (
     <div id="claim" className="ea-claim theme-light" tabIndex={-1}>
-      {state.kind === 'closed' ? (
-        <ClosedCard closed={state.closed} />
-      ) : state.kind === 'done' ? (
-        <Confirmation done={state.done} compact />
+      {closed ? (
+        <ClosedCard closed={closed} />
+      ) : done ? (
+        <Confirmation done={done} compact />
       ) : (
         <>
           {/* The card's words follow the owner's mockup (26 November 2026, D83). */}
           <h2 className="ea-claim__title">Claim your Founding Member place</h2>
           <p className="mt-1.5 text-sm text-muted">Places are limited. Claim by 11 December 2026, 5 PM UAE time.</p>
-          {/* method="post" keeps names and emails out of the address bar if the page's script has not loaded yet. */}
-          <form onSubmit={onSubmit} method="post" className="mt-5 flex flex-col gap-4" noValidate>
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-            <Field name="name" label="Name" autoComplete="given-name" maxLength={80} error={fe['name']} />
-            <Field name="email" label="Email" type="email" autoComplete="email" placeholder="name@company.com" maxLength={200} error={fe['email']} />
+          <PostForm onSend={claim} className="mt-5 flex flex-col gap-4">
+            <Field name="name" label="Name" autoComplete="given-name" maxLength={80} error={wrong['name']} />
+            <Field name="email" label="Email" type="email" autoComplete="email" placeholder="name@company.com" maxLength={200} error={wrong['email']} />
             <div className="ea-field">
               <label htmlFor="ea-country">Country of residence</label>
               <input id="ea-country" value={EARLY_ACCESS.country} readOnly className="ea-input ea-input--fixed" aria-describedby="ea-country-hint" />
@@ -98,14 +65,14 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
                 This offer is for professionals based in the UAE.
               </span>
             </div>
-            <Turnstile onToken={onToken} resetSignal={resetSignal} theme="light" />
+            <HumanCheck check={check} theme="light" />
             <p className="text-sm text-muted">Enter your details on Linkist’s registration page.</p>
-            {state.kind === 'error' ? (
+            {problem && (
               <p role="alert" className="text-sm text-bad">
-                {state.message}
+                {problem.text}
               </p>
-            ) : null}
-            <button type="submit" className="btn btn--primary w-full" disabled={state.kind === 'busy'} aria-busy={state.kind === 'busy'}>
+            )}
+            <button type="submit" className="btn btn--primary w-full" disabled={sending} aria-busy={sending}>
               Claim my year of Pro
             </button>
             <p className="text-center text-xs text-muted">
@@ -119,7 +86,7 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
               </Link>
               .
             </p>
-          </form>
+          </PostForm>
         </>
       )}
       <dialog
@@ -130,12 +97,12 @@ export function ClaimForm({ closed }: { closed: Closed | null }) {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
       >
-        {state.kind === 'done' ? (
+        {done ? (
           <div className="ea-dialog__panel">
             <button type="button" className="ea-dialog__close" aria-label="Close" onClick={() => dialog.current?.close()}>
               <X size={20} aria-hidden="true" />
             </button>
-            <Confirmation done={state.done} titleId="ea-welcome" />
+            <Confirmation done={done} titleId="ea-welcome" />
           </div>
         ) : null}
       </dialog>

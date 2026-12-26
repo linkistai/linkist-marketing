@@ -33,7 +33,7 @@ export default async function HelpPage() {
           <HelpCentre plans={plans} />
         </div>
       </section>
-      <ClosingBand href={J.help_start_now} line1="Still stuck?" line2="Ask the assistant, or start now." reassurance="The assistant is automated. Free, no card needed." />
+      <ClosingBand href={J.help_start_now} line1="Still stuck?" line2="Try the assistant, or just start." reassurance="The assistant is automated. Free, no card needed." />
     </>
   );
 }

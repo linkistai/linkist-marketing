@@ -65,7 +65,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
  */
 export function Footer() {
   return (
-    <footer className="footer-clearance border-t border-line" style={{ background: 'var(--color-bg)' }}>
+    <footer className="border-t border-line pb-[88px]" style={{ background: 'var(--color-bg)' }}>
       <div className="container grid gap-10 py-16 [grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))]">
         <div className="flex min-w-[min(100%,300px)] flex-col gap-4 sm:col-span-2">
           <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} className="h-[26px] w-auto self-start" />

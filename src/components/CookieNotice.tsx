@@ -48,12 +48,12 @@ export function CookieNotice() {
     setOpen(false);
   };
   return (
-    <div role="dialog" aria-label="Cookie choices" className="float float--deep float--card fixed bottom-4 left-4 right-4 mx-auto max-w-xl p-5 text-sm sm:left-auto sm:right-24" style={{ zIndex: 'var(--z-toast)' }}>
+    <div role="dialog" aria-label="Cookie choices" className="popup fixed bottom-4 left-4 right-4 mx-auto max-w-xl p-5 text-sm sm:left-auto sm:right-24" style={{ zIndex: 'var(--z-toast)' }}>
       <p className="font-semibold">Cookies for analytics and ads</p>
       <p className="mt-1 text-body">
         {noticeOnly
           ? 'This site uses Google Analytics to see which pages help and the Meta Pixel to measure Linkist ads. You can switch them off here or later from the footer.'
-          : 'With your permission, this site uses Google Analytics to see which pages help and the Meta Pixel to measure Linkist ads. Nothing loads until you choose.'}{' '}
+          : 'With your permission, this site uses Google Analytics to see which pages help and the Meta Pixel to measure Linkist ads. Both stay off unless you allow them.'}{' '}
         <a href="/legal/privacy" className="underline">
           Privacy
         </a>

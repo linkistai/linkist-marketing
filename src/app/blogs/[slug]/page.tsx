@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = getPost(slug);
   if (!p) return {};
-  return pageMeta(p.title, p.excerpt, `/blogs/${p.slug}`, { type: 'article', image: `/og/blogs-${p.slug}.png`, publishedTime: p.date, modifiedTime: p.date });
+  return pageMeta(p.title, p.excerpt, `/blogs/${p.slug}`, { image: `/og/blogs-${p.slug}.png`, published: p.date });
 }
 
 /** One article (v2): H1, excerpt and byline, the 16:8 category scene, the 760 px body with a sticky contents and read-next sidebar, share row, related reads and the closing band. Article and FAQPage JSON-LD as before. */

@@ -4,15 +4,13 @@
   "title": "Terms of Service",
   "summary": "The terms for every Linkist plan, Card, Bundle and voucher code: the short version, key words, accounts and profile addresses, plans, prices, payments and renewal, Cards and your own NFC tags, Teams, and the limits of each side's responsibility.",
   "status": "published",
-  "version": "2.0",
-  "effective": "2026-12-11",
-  "updated": "2026-12-11",
-  "supplied": "Linkist Admin Console at prm.linkist.ai, fallback legal set, policy version 2.0, read through its resolveLegalDocuments function",
-  "imported": "2026-12-14"
+  "version": "2.3",
+  "effective": "2026-12-22",
+  "updated": "2026-12-22",
+  "supplied": "Linkist Admin Console at prm.linkist.ai, fallback legal set, policy version 2.3, read through its resolveLegalDocuments function",
+  "imported": "2026-12-26"
 }
 ---
-
-Version 1.6   I   Effective date: 23 November 2026
 
 ## The short version
 
@@ -22,7 +20,7 @@ Version 1.6   I   Effective date: 23 November 2026
 - AI features are off until you switch them on. Always check AI suggestions before you rely on them.
 - Every Linkist Card comes with a free Essential account, a profile and your own profile address.
 - Prices are set for each market: in UAE dirhams (AED) in the UAE and in US dollars (USD) elsewhere. Prices can change, but a change never affects what you have already paid for.
-- Monthly and yearly plans renew automatically. You can cancel any time in Billing at prm.linkist.ai; cancelling stops the next payment. We do not refund payments already made, except in the cases listed in section 15.
+- Monthly and yearly plans renew automatically. You can cancel any time in Billing at prm.linkist.ai; cancelling stops the next payment. We do not refund payments already made, except in the cases listed in section 14.
 - A voucher code bought for someone else is for one Card of the tier and material it names. The person who redeems it owns the Card, the account and the profile, not the person who paid.
 - On the Teams plan, the company is responsible for its team. Contacts saved to the team stay with the company when someone leaves. Personal contacts stay with the person.
 - You can see, download, correct or delete your data. The Privacy Policy explains how.
@@ -34,18 +32,18 @@ This summary is for convenience. The full terms below are what apply.
 - **Linkist, we, us**: RatioX Labs DWC-LLC, the company that runs Linkist.
 - **You**: The person using Linkist. On the Teams plan, "the company" means the organisation that pays for Teams.
 - **Pricing page**: The page at linkist.ai/pricing and the store. They show each plan, Card and Bundle, its price in your market, what it includes and its limits. Prices live there, not in these terms, because they can change.
-- **Market**: The pricing region that applies to you: the UAE, or the rest of the world. Section 14 explains how it is decided.
+- **Market**: The pricing region that applies to you: the UAE, or the rest of the world. Section 13 explains how it is decided.
 - **Contacts**: Details of other people that you save, scan, import or collect in Linkist.
 - **Visitor**: Anyone who opens your Linkist profile, with or without a Linkist account.
 - **Profile address**: Your unique Linkist web address (for example linkist.ai/yourname), which your Card, QR code and link open.
 - **Card**: A Linkist NFC card, in the tier, material and design you choose, or your own NFC tag set up to open your profile.
 - **Card tier**: The range a Card belongs to, such as Starter, Signature or Founders Circle. The tier sets which designs, materials and customisation are available.
 - **Bundle**: A Pro plan subscription and a Card sold together at one price.
-- **Lifetime plan**: A plan paid for once, with no renewal. Section 16 explains what "lifetime" means.
+- **Lifetime plan**: A plan paid for once, with no renewal. Section 15 explains what "lifetime" means.
 - **Group purchase**: An order in which one person (the buyer) pays for Cards for other people and receives a voucher code for each Card.
 - **Voucher code**: A single-use code that entitles the person who redeems it to one Card of a stated tier and material.
 - **Credits**: Units that measure how much you use AI features.
-- **Service providers**: Other companies we use to run Linkist, such as hosting, payment, email, SMS, card production and AI providers. The types we use are listed in the Privacy Policy, section P9.
+- **Service providers**: Other companies we use to run Linkist, such as hosting, payment, email, SMS, card production and AI providers. The types we use are listed in the Privacy Policy, section P8.
 - **Team contacts**: On the Teams plan, contacts saved to the company's shared team space.
 - **Personal contacts**: Contacts saved to a person's own space. They are not shared with the company.
 
@@ -64,13 +62,17 @@ Linkist has two products that work together:
 
 You can start in any of these ways. Each gives you one Linkist account, a profile and your own profile address.
 
-- **Sign up for the app**: An Essential account. You can upgrade later. See sections 3 and 15.
-- **Buy a Card**: The Card, plus an Essential account linked to it See section 18.
-- **Buy a Bundle**: A Pro plan and a Card at one price See section 17.
-- **Buy Cards for a group**: An Essential account for you, and a voucher code for each Card See section 19.
-- **Redeem a voucher code**: The Card the code allows, plus an Essential account linked to it See section 19.
-- **Set up a team**: The Teams plan for five or more members, with or without Cards See section 20.
-- **Enterprise (coming)**: Teams with company-level integrations and customisation See section 21.
+- **Sign up for the app**: An Essential account. You can upgrade later. See sections 3 and 14.
+- **Buy a Card**: The Card, plus an Essential account linked to it See section 17.
+- **Buy a Bundle**: A Pro plan and a Card at one price See section 16.
+- **Buy Cards for a group**: An Essential account for you, and a voucher code for each Card See section 18.
+- **Redeem a voucher code**: The Card the code allows, plus an Essential account linked to it See section 18.
+- **Set up a team**: The Teams plan for five or more members, with or without Cards See section 19.
+- **Enterprise (coming)**: Teams with company-level integrations and customisation See section 20.
+
+### 2A. Features and permissions change over time
+
+We add, change and remove features. A feature that needs a device or account permission (camera, photos and files, microphone, contacts, calendar, location, notifications, NFC or a connected account) asks you first, as Privacy Policy section P4A explains. If you decline, that feature may not work, but the rest of Linkist is not affected. If a change is significant, section 24 applies.
 
 ## 3. Our plans
 
@@ -80,9 +82,9 @@ You can start in any of these ways. Each gives you one Linkist account, a profil
 - **Teams**: for companies with five or more members that want a shared team space and central control. Yearly in advance, priced per member, with a minimum of five members, paid by the company
 - **Enterprise**: for larger organisations that need integrations such as single sign-on and HR systems. Under a separate signed agreement, when available
 
-Early access, beta and Founders Circle features may be limited, change, or be withdrawn, and may not always work as expected. Rights you have bought, such as a lifetime plan, are protected as section 16 explains.
+Early access, beta and Founders Circle features may be limited, change, or be withdrawn, and may not always work as expected. Rights you have bought, such as a lifetime plan, are protected as section 15 explains.
 
-What each plan includes, and its limits, are shown on the Pricing page. We may change what a plan includes. If we remove a main feature of a paid plan you are on, section 15 gives you a refund option.
+What each plan includes, and its limits, are shown on the Pricing page. We may change what a plan includes. If we remove a main feature of a paid plan you are on, section 14 gives you a refund option.
 
 ## 4. Your account and profile address
 
@@ -114,7 +116,7 @@ Linkist is a platform that gives you tools to share your profile, save contacts 
 
 ## 7. Your content
 
-You own what you put into Linkist. You allow us to store, display and process it only to run, protect, support and improve Linkist, as described in the Privacy Policy. You must have the right to use everything you upload, including photos and logos, and everything you ask us to print on a Card. We may remove content that breaks these terms or the law.
+You own what you put into Linkist. You allow us to store, display and process it only to run, protect, support and improve Linkist, as described in the Privacy Policy. You must have the right to use everything you upload, including photos, logos, recordings and files, and everything you ask us to print on a Card. We may remove content that breaks these terms or the law.
 
 ## 7A. Our intellectual property, and feedback
 
@@ -131,7 +133,7 @@ When you save, scan, import or collect details about another person, you decide 
 - use them only for professional follow-up that the person would expect;
 - not add them to marketing lists or send them bulk messages without their consent.
 
-**Importing from Google or Microsoft.** If you connect a Google or Microsoft account to import contacts, Linkist reads only your contacts and changes nothing in that account. You can disconnect at any time. Privacy Policy section P21 explains how that data is handled. Your Google or Microsoft account remains subject to their own terms.
+**Connecting Google or Microsoft.** If you connect a Google or Microsoft account, Linkist uses it only for the contact and calendar features you authorise. You can disconnect at any time. Privacy Policy section P20 explains how that data is handled. Your Google or Microsoft account remains subject to their own terms.
 
 If someone asks us directly about their details in your account, we may delete what Linkist itself added (such as AI results), pass the request to you, and restrict or delete the data if the law requires it and you do not act.
 
@@ -150,24 +152,26 @@ Do not use Linkist to:
 - resell Linkist, Cards or voucher codes without our written agreement;
 - write your profile link onto a card or tag that is not yours.
 
-If you break these rules we may remove content, limit features, or pause or close the account, as section 22 explains.
+If you break these rules we may remove content, limit features, or pause or close the account, as section 21 explains.
 
 **Objectionable content and abusive users.** We do not tolerate objectionable content or abusive users. You can report a message, profile or user, and block another user, from within the app, or by writing to support@linkist.ai. We review reports and act on them within 24 hours, which can include removing the content and closing the account of the user who posted it. A user you block can no longer message you or see your profile in Linkist.
 
 ## 10. AI features
 
-- AI features are off until you switch them on, and you can switch them off at any time. Before any of your data is sent to an AI provider, the app tells you what is sent and to whom, and asks your permission. The AI providers are listed in the Privacy Policy, section P5.
-- They may add public business information to your contacts, summarise relationships, score relevance and suggest follow-ups or introductions.
-- AI can be wrong. Check suggestions before you rely on them. Messages drafted by AI become your messages when you send them.
+- AI features are off until you switch them on, and you can switch them off at any time. Before any of your data is sent to an AI provider, the app tells you what is sent and to whom, and asks your permission. What AI features use, the providers we use and the rules that apply to every AI feature are in the Privacy Policy, section P5.
+- AI features can read, summarise, organise, score, draft and suggest, based on the data you give them, and may add public business information to your contacts. Which features exist depends on your plan and may change over time.
+- AI can be wrong. Check results before you rely on them. Messages drafted by AI become your messages when you send them.
+- You are responsible for having the right to use AI features on the contacts, images, recordings and other data you give them, and for telling the people concerned where the law requires (section 8).
 - Information about companies (for example, a company's website or industry) may be reused for all Linkist users. Information about individual people stays in your account and is not shared with other users.
 - We only use information from public business sources, from users, and from data providers we have an agreement with.
 - We do not let our AI providers use your data to train their own general AI models.
+- Do not use AI features to identify people from their face or to build profiles of people from images.
 
 ## 11. Fair use and Credits
 
 AI features use Credits. Your plan's monthly Credits are shown on the Pricing page. Unused Credits do not roll over and have no cash value. "Unlimited" features are for normal professional use by one person. Sharing an account, using bots, or using far more than normal may lead us to contact you, slow down or pause the feature. We will contact you first, except where there is a security risk.
 
-## 13. Sharing your profile and collecting contacts
+## 12. Sharing your profile and collecting contacts
 
 - Anyone with your link, QR code or Card can see the parts of your profile you make public. You choose what is public.
 - Visitors can choose to send you their details. They are told that their details go to you. Use them only for the follow-up they would expect.
@@ -175,7 +179,7 @@ AI features use Credits. Your plan's monthly Credits are shown on the Pricing pa
 - You can see how often your profile is opened, the city and the device type. You cannot see who opened it unless they send you their details.
 - When you save a contact to your phone or send it to another app, that copy is your responsibility.
 
-## 14. Prices and currency
+## 13. Prices and currency
 
 - **Prices are set for each market.** Customers in the UAE are charged in UAE dirhams (AED). Customers elsewhere are charged in US dollars (USD). The AED and USD prices are set separately for each market and are not currency conversions of each other, so they may not match at any exchange rate.
 - Your market is decided by the country you select at checkout. Select the country where you live or, for a business, where it is based; for Cards it must also be the country of delivery. You may not choose a market you do not belong to in order to get a different price, and we may cancel and refund an order that does.
@@ -188,16 +192,16 @@ AI features use Credits. Your plan's monthly Credits are shown on the Pricing pa
 - The price shown at checkout is the total you pay to Linkist. You pay any bank, card or currency-exchange fees your bank charges.
 - If a price is shown wrongly because of an obvious error, we may cancel the order and refund you in full, even after we have confirmed it.
 
-## 15. Payments, renewal and cancellation
+## 14. Payments, renewal and cancellation
 
 - Payments are handled by our payment provider. We do not hold your card number. Plans, Cards, Bundles and voucher codes are not sold through the Apple App Store or any other app store.
 - Monthly and yearly plans renew automatically for the same period unless you cancel. For yearly plans we remind you at least 30 days before renewal. Lifetime plans do not renew.
 - You can cancel any time in Settings > Billing on the Linkist website at prm.linkist.ai. Cancelling stops the next renewal. You keep your paid features until the end of the period you have paid for.
-- **We do not refund payments already made**, including for unused time or seats, except: where the law requires a refund; where we close the service or your account for a reason that is not your fault; or where we remove a main feature of your paid plan and you cancel within 30 days. In those cases we refund the unused part, worked out as section 16 explains for lifetime plans. Refunds for Cards, Bundles and voucher codes are covered in sections 17 to 19 and the Refund and Shipping Policy.
+- **We do not refund payments already made**, including for unused time or seats, except: where the law requires a refund; where we close the service or your account for a reason that is not your fault; or where we remove a main feature of your paid plan and you cancel within 30 days. In those cases we refund the unused part, worked out as section 15 explains for lifetime plans. Refunds for Cards, Bundles and voucher codes are covered in sections 16 to 18 and the Refund and Shipping Policy.
 - If a payment fails, we will remind you. If it is still unpaid after 14 days, we may move you to the Essential plan or pause the team. Your data is not deleted because a payment failed.
 - If your paid plan ends, you move to Essential. Your profile, profile address, Card and contacts stay; paid features stop.
 
-## 16. Lifetime plans
+## 15. Lifetime plans
 
 - A lifetime plan is paid for once and does not renew.
 - **"Lifetime" means for as long as Linkist offers that plan or its replacement, and your account stays open.** It does not mean the lifetime of the account holder, and it is not transferable to another person or account.
@@ -205,18 +209,18 @@ AI features use Credits. Your plan's monthly Credits are shown on the Pricing pa
 - If we stop offering the plan without a replacement, or close Linkist, within 3 years of your purchase, we refund part of the price: the price paid, reduced in equal parts for each full year used over those 3 years. After that period, no refund is due. A refund is due only when Linkist withdraws the plan; none is due if you stop using it or close your account.
 - We may close a lifetime plan without a refund if the account is closed for a serious or repeated breach of these terms.
 
-## 17. Bundles
+## 16. Bundles
 
 - A Bundle combines a Pro plan with one Card at one price. The Bundles on offer, what each contains and their prices are shown on the Pricing page and may change or be withdrawn for future purchases.
-- Bundles are for the Pro plan only. The Pro plan in a Bundle may be for a fixed period (for example one year) or lifetime, as the Bundle states. A fixed-period Pro plan in a Bundle renews at the Pro price then in force unless you cancel. We remind you at least 30 days before it renews. Lifetime Pro in a Bundle follows section 16.
+- Bundles are for the Pro plan only. The Pro plan in a Bundle may be for a fixed period (for example one year) or lifetime, as the Bundle states. A fixed-period Pro plan in a Bundle renews at the Pro price then in force unless you cancel. We remind you at least 30 days before it renews. Lifetime Pro in a Bundle follows section 15.
 - Within the Card tier included in a Bundle, you may choose any material, colour and pattern the store offers for that tier at no extra cost. Customisation follows the rules for that tier.
-- A Bundle is one purchase. You cannot return the Card and keep the plan, or cancel the plan and keep a refund for the Card. If the Card is faulty we replace it. Section 15 and the Refund and Shipping Policy explain when a refund is due.
+- A Bundle is one purchase. You cannot return the Card and keep the plan, or cancel the plan and keep a refund for the Card. If the Card is faulty we replace it. Section 14 and the Refund and Shipping Policy explain when a refund is due.
 - A Bundle cannot be combined with other offers unless the offer says so.
 
-## 18. Cards, Card Writer and your own NFC tags
+## 17. Cards, Card Writer and your own NFC tags
 
 - Every Card comes with a free Essential account, a profile and a profile address, linked to that Card. If you already have a Linkist account, you can link the Card to it.
-- Cards come in tiers. The tier sets what you can choose: for example, Starter Cards offer a choice of colour and pattern but no name or logo, while Signature Cards can carry your name and logo. The store shows what each tier allows. Founders Circle Cards are available only as part of the Founders Circle Bundle (section 17).
+- Cards come in tiers. The tier sets what you can choose: for example, Starter Cards offer a choice of colour and pattern but no name or logo, while Signature Cards can carry your name and logo. The store shows what each tier allows. Founders Circle Cards are available only as part of the Founders Circle Bundle (section 16).
 - A Card opens your profile. It works while your account is active, on any plan, including Essential.
 - You are responsible for the names, titles and logos printed on your Card, and for checking your proof before printing.
 - You can change or cancel an order within 24 hours. After printing starts, it may not be possible.
@@ -228,16 +232,16 @@ AI features use Credits. Your plan's monthly Credits are shown on the Pricing pa
 - If your account closes, your Card link shows a page saying the profile is unavailable. We never use it for advertising.
 - Where Cards are delivered, delivery times and how returns work are set out in the Refund and Shipping Policy at linkist.ai/legal/refund-and-shipping.
 
-## 19. Group purchases and voucher codes
+## 18. Group purchases and voucher codes
 
-### 19.1 Buying Cards for other people
+### 18.1 Buying Cards for other people
 
 - You can buy Cards for a group, such as a team, club or family. To do so you create a Linkist account, which gives you your own Essential account and profile address.
 - You choose the number of Cards and, for each, the Card tier and material. A group purchase must be for at least 2 Cards.
 - When your payment is complete, we give you one voucher code for each Card. Each code is tied to one Card tier and material, for example Signature in PVC or Starter in metal.
 - You are responsible for giving each code to the person it is meant for and for keeping codes safe until then. Anyone who has a code can redeem it.
 
-### 19.2 Redeeming a voucher code
+### 18.2 Redeeming a voucher code
 
 - The person who receives a code enters it on Linkist. They are then shown only the Cards that the code allows.
 - Within the tier and material on the code, they choose the colour and pattern and, if the tier allows it, add their name and logo.
@@ -246,26 +250,26 @@ AI features use Credits. Your plan's monthly Credits are shown on the Pricing pa
 - A code can be redeemed once. It cannot be exchanged for cash, for a different tier or material, or for credit. If the Card chosen costs less than the value paid, the difference is not refunded or carried over.
 - A code expires 12 months after it is issued. An expired code cannot be redeemed or refunded.
 
-### 19.3 Who owns what
+### 18.3 Who owns what
 
 - **The person who redeems a code owns the Card, the account, the profile and the contacts they collect.** The buyer does not control them, cannot see their contacts, and cannot redirect or switch off their Card.
 - The buyer can see whether each code has been redeemed, and nothing else about that person's account.
-- If a company wants to control Cards and keep contacts when someone leaves, it should use the Teams plan (section 20) rather than a group purchase.
+- If a company wants to control Cards and keep contacts when someone leaves, it should use the Teams plan (section 19) rather than a group purchase.
 
-### 19.4 Unused, lost or misused codes
+### 18.4 Unused, lost or misused codes
 
 - Unredeemed codes are not refundable, except where the law requires. For exceptional cases, contact support@linkist.ai.
 - If a code is lost or you believe someone else has it, tell us at support@linkist.ai before it is redeemed. We will cancel it and issue a new one. We cannot reissue a code that has already been redeemed.
 
-## 20. The Teams plan
+## 19. The Teams plan
 
 This section applies in addition to the rest of these terms when a company buys Teams.
 
-### 20.1 Who agrees
+### 19.1 Who agrees
 
 The person who buys Teams agrees to these terms for the company and confirms they are allowed to do so. The company is then responsible for everyone it adds to its team. Each team member also agrees to these terms personally when they join.
 
-### 20.2 Roles
+### 19.2 Roles
 
 - **The company** (the organisation that pays): Pays for Teams. Responsible for everything its people do in Linkist. Decides how team contacts are used.
 - **Account Owner** (the person who bought Teams, or their replacement): Manages billing, plan and seats. Appoints and removes Team Admins. Names a replacement before leaving the company.
@@ -273,30 +277,30 @@ The person who buys Teams agrees to these terms for the company and confirms the
 - **Member** (invited by a Team Admin): Uses Linkist under these terms and the company's rules.
 - **Linkist** (us): Runs and secures Teams. Looks after team contacts only as the company instructs. Keeps a log of admin actions. Provides support.
 
-### 20.3 Adding and removing members
+### 19.3 Adding and removing members
 
 - Only Team Admins can add members. The company confirms it is allowed to give us each invited person's email.
 - Team Admins can remove a member at any time. Access ends straight away.
 - When a member is removed: team contacts stay with the company; the member keeps their own account and personal contacts; their Team Card can be switched off or pointed to a company page.
 - Disagreements between the company and a member about contacts or Cards are for them to settle. We follow the company's lawful instructions for team contacts.
 
-### 20.4 Team contacts and personal contacts
+### 19.4 Team contacts and personal contacts
 
 Contacts collected with a Team Card, created in the team space, or shared into it are **team contacts**. Everything else is **personal contacts**. The app shows members where each contact is saved. Team Admins cannot see personal contacts. If the company wants all work contacts saved to the team, it must tell members before they join.
 
-### 20.5 Teams with or without Cards
+### 19.5 Teams with or without Cards
 
-Teams does not require Cards. A company can buy Team Cards for its members, which the company manages as section 20.3 describes. Cards bought through a group purchase (section 19) are not Team Cards: they belong to the people who redeem them, and the company cannot manage them.
+Teams does not require Cards. A company can buy Team Cards for its members, which the company manages as section 19.3 describes. Cards bought through a group purchase (section 18) are not Team Cards: they belong to the people who redeem them, and the company cannot manage them.
 
-### 20.6 Seats and payment
+### 19.6 Seats and payment
 
-Teams is charged per member, with a minimum of five members, yearly, paid in advance. Seats added during a period are charged for the rest of that period. Seats removed stay paid until the end of the period. Sections 14 and 15 apply to prices, renewal, cancellation and refunds. When cancelled, the team runs until the end of the paid period.
+Teams is charged per member, with a minimum of five members, yearly, paid in advance. Seats added during a period are charged for the rest of that period. Seats removed stay paid until the end of the period. Sections 13 and 14 apply to prices, renewal, cancellation and refunds. When cancelled, the team runs until the end of the paid period.
 
-### 20.7 When a team ends
+### 19.7 When a team ends
 
 The team space becomes read-only for 30 days so Team Admins can download team contacts. We then delete them, except what we must keep by law. Members keep their own accounts.
 
-### 20.8 How we handle the company's team data
+### 19.8 How we handle the company's team data
 
 **Team contacts belong to the company.** The company decides how they are used. We only store and process them to run Teams, and only as the company instructs through the app and these terms.
 
@@ -310,18 +314,18 @@ For team contacts, we will:
 - move data between countries only with the protections the law requires;
 - help the company answer people's requests about their data, and with any data protection impact assessment or consultation with a regulator that concerns Teams;
 - tell the company without undue delay, and within 48 hours, of finding a data breach that affects team contacts;
-- delete team contacts when the team ends, as described in 20.7;
+- delete team contacts when the team ends, as described in 19.7;
 - give the company the information it reasonably needs to show that these commitments are met, including by answering one reasonable security questionnaire a year.
 
-## 21. Enterprise
+## 20. Enterprise
 
 Linkist Enterprise is planned for organisations that need Teams with company-level integrations and customisation, such as single sign-on and HR systems. When available, it is sold under a separate signed agreement and data processing agreement. Where that agreement differs from these terms, the signed agreement applies.
 
-## 22. Pausing or closing accounts
+## 21. Pausing or closing accounts
 
 We may pause or close an account, or a feature, if you seriously or repeatedly break these terms, put people or data at risk, do not pay, or if the law requires it. Where we can, we will warn you first, tell you why, and give you a chance to fix it or ask us to review the decision. You can close your account at any time in Settings. Before closing, you can download your data.
 
-## 23. Our responsibility and its limits
+## 22. Our responsibility and its limits
 
 We work hard to keep Linkist running, but we cannot promise it will always be available or error-free, that NFC will work on every phone, or that AI suggestions will be correct.
 
@@ -331,32 +335,32 @@ Nothing in these terms limits our responsibility for fraud, serious or deliberat
 
 Otherwise: we are not responsible for lost profits, lost business or indirect losses, or for losses caused by your content, your contacts, your messages, your decisions, or services we do not control. Our total responsibility to you in any 12 months is limited to the greater of what you paid us in those 12 months or USD 100.
 
-## 24. Your responsibility to us
+## 23. Your responsibility to us
 
 If someone makes a claim against us because of your content, how you collected or used contacts, messages you sent, or your breach of these terms, you will cover our reasonable costs and losses, except where we caused the problem. On the Teams plan, the company is responsible for claims caused by its members.
 
-## 25. Changes to these terms
+## 24. Changes to these terms
 
-We will email you at least 30 days before a significant change. If you do not agree, you can cancel before it applies. Changes that make things worse for a paying customer apply from the next renewal, unless the law requires an earlier change. Changes to prices follow section 14.
+We update these terms when we add a new kind of feature, permission, AI provider or purpose; we do not need to update them for a change that stays within what they already describe. We will email you at least 30 days before a significant change. If you do not agree, you can cancel before it applies. Changes that make things worse for a paying customer apply from the next renewal, unless the law requires an earlier change. Changes to prices follow section 13.
 
-## 26. Law and disputes
+## 25. Law and disputes
 
 Please contact support@linkist.ai first; we aim to resolve complaints within 30 days.
 
 Because Linkist is run from Dubai, these terms are governed by the laws of the United Arab Emirates as applied in Dubai, and disputes may be taken to the courts of Dubai. If you are a consumer, you keep the protection of the mandatory laws of the country where you live, and you may bring a claim in your local courts where that law allows.
 
-## 27. General and company details
+## 26. General and company details
 
 - Accepting online or by electronic signature is binding.
 - If one part of these terms cannot be enforced, the rest still applies.
 - We may transfer these terms to a company that takes over Linkist. We will tell you.
 - Neither of us is responsible for delays caused by events outside our control.
 - If we do not enforce a term straight away, we can still enforce it later.
-- Terms that by their nature should continue after an account closes, such as sections 7A, 23, 24 and 26, continue to apply.
+- Terms that by their nature should continue after an account closes, such as sections 7A, 22, 23 and 25, continue to apply.
 - Linkist is run by RatioX Labs DWC-LLC, trading as Linkist, Dubai South Business Park, Building A3, 3rd Floor, Dubai South, Dubai, United Arab Emirates.
 - Contact: support@linkist.ai. Privacy: privacy@linkist.ai. Telephone and WhatsApp: +971 50 440 8656.
 
-## 28. If you use the Linkist app on an Apple device
+## 27. If you use the Linkist app on an Apple device
 
 This section applies if you downloaded the Linkist app from the Apple App Store. Where it conflicts with the rest of these terms, this section applies to your use of the app.
 

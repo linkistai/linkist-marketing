@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const BILLING_FAQ = [
-  { q: 'Do I need a card to start?', a: 'No. The Essential plan is free and needs no NFC card. Add a card any time.' },
-  { q: 'How is yearly billed?', a: '{{yearly}} Paid plans renew automatically for the same period unless you cancel (T 15).' },
+  { q: 'Do I need an NFC card to start?', a: 'No. The Essential plan is free and needs no NFC card. Add a card any time.' },
+  { q: 'How does yearly billing work?', a: '{{yearly}} Paid plans renew automatically for the same period unless you cancel (T 14).' },
   { q: 'Which currency am I billed in?', a: 'Every price is listed in US dollars and UAE dirhams; the USD / AED switch beside the prices shows either. The store checks out NFC cards in AED, and the checkout shows the billing currency.' },
   { q: 'Can I cancel?', a: 'Yes. You are responsible for cancelling before the renewal date if you do not want a subscription to renew. What you have paid for runs to the end of its period.' },
   { q: 'Is there an Enterprise plan?', a: '{{plan:enterprise}} Single sign-on, CRM and HRMS integration and product customisation are planned for it.' },
@@ -104,7 +104,7 @@ export default async function PricingPage() {
 
       <section id="faq" className="section section--charcoal">
         <div className="container">
-          <Faq items={faq} jsonLd eyebrow="Billing questions" title="Straight answers about paying." />
+          <Faq items={faq} jsonLd eyebrow="Billing questions" title="How paying for Linkist works." />
         </div>
       </section>
 

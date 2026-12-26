@@ -61,11 +61,11 @@ Copy-ready lines from the site, grouped by page, for social posts, listings, ema
 | Security, controls | What protects your data, [and where it is written]. | The policy's own list of technical and organisational measures, in plain words, plus what the sign-in screen shows. |
 | Blog | Network smarter, [not harder.] | Practical guides, product updates and expert perspectives on digital networking, NFC business cards, relationship management and building meaningful professional connections. |
 | Help centre | Answers, [with their sources]. | 109 questions in 12 categories, including the limits Linkist has today. Search as you type; every answer says where it comes from when the app has not confirmed it yet. |
-| Ask the assistant | Ask anything [the help centre knows]. | Automated, not a live agent. It answers from the same entries as the help centre and hands you to Start free when you are ready. |
+| Ask the assistant | Your question, answered from [the help centre]. | An automated assistant. When you are ready, it also shows you where to start. |
 | Changelog | What changed, [by date]. | Only events with a public source and a date are on the timeline. What the product holds today without a published launch date sits below it, and so does what the product says is coming. |
 | Community | Join the Linkist [community]. | Product notes, launch invitations and networking events in Dubai and online. Occasional, no tracking, unsubscribe any time. |
 | Legal | The documents, [dated]. | Two are in force as published by RatioX Labs DWC-LLC. Eight are drafts written from those two and the product, marked where counsel must decide, and not in force until reviewed. |
-| Contact | Talk to [a person]. | Linkist is self-serve and free to start, so there is no sales call. For everything else, these routes reach a real inbox. |
+| Contact | Talk to the [Linkist team]. | Linkist is self-serve and free to start, so there is no sales call. For everything else, these routes reach a real inbox. |
 | About | Made in Dubai for [the people you meet]. | Linkist is a Personal Relationship Manager built by RatioX Labs DWC-LLC in Dubai South. It captures the people you meet, remembers the context and tells you what to do next, with or without an NFC card. |
 | Customers | No named customers yet. [Here is why.] | Linkist names a customer only with their written consent, and none has given it yet. This page will not invent a quote to fill the space. It shows what can be shown, and asks for help with the rest. |
 
@@ -184,7 +184,7 @@ Email subject lines:
 - Currency: Plans are priced in US dollars. Card prices are in AED with an approximate dollar figure; the billing currency is being confirmed (C5).
 - Shipping: NFC cards ship within the UAE with shipping included. Other countries are not served yet.
 - Store apps: Linkist is a web app on your phone. App Store and Google Play listings are in preparation.
-- Assistant: Automated, not a live agent. Answers come from the help centre and the product facts, never from your data.
+- Assistant: Automated, not a person. It reads only the help pages and product facts, never your data.
 - Forms: Messages go to the team by email and are not stored on this website.
 
 ## True proof points

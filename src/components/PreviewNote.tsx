@@ -5,5 +5,5 @@ import { DESIGN_NOTE } from '@/content/design';
  * Linkist works, where the first app screens appear. No other section repeats it.
  */
 export function PreviewNote({ className = '', align = 'center' }: { className?: string; align?: 'center' | 'left' }) {
-  return <p className={`disclaimer mt-10 max-w-2xl ${align === 'center' ? 'mx-auto text-center' : ''} ${className}`}>{DESIGN_NOTE}</p>;
+  return <p className={`mt-10 max-w-2xl text-[12px] leading-[1.5] tracking-[0.01em] text-faint ${align === 'center' ? 'mx-auto text-center' : ''} ${className}`}>{DESIGN_NOTE}</p>;
 }

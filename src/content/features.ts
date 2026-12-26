@@ -6,36 +6,37 @@
  * "capture pending" until it exists, or a labelled prototype preview.
  */
 import type { FaqItem } from '@/components/Faq';
-import type { MiniMockKind } from '@/components/mockups/MiniMock';
 
+/** One tab of "What is inside": a capability, told in under 30 words beside its screen. */
 export interface FeatureTabContent {
   readonly key: string;
   readonly title: string;
   readonly body: string;
-  readonly screen: string;
-  readonly kind: 'phone' | 'browser';
-  readonly alt: string;
+  /** The plan it takes, when Essential is not enough. */
   readonly plan?: 'Enhanced' | 'Pro' | 'Team';
+  /** The screen's name in public/screens, what it shows and the frame it sits in. */
+  readonly screen: string;
+  readonly alt: string;
+  readonly kind: 'phone' | 'browser';
 }
 
 export interface FeaturePage {
   readonly slug: string;
   readonly name: string;
-  readonly stage: string;
+  /** For search results and shared links. */
   readonly title: string;
   readonly description: string;
-  readonly headline: readonly [string, string, string];
+  /** The top of the page: the stage it belongs to, the headline with its middle part in coral, and one sentence. */
+  readonly stage: string;
+  readonly headline: readonly [before: string, coral: string, after: string];
   readonly lede: string;
-  readonly heroScreen: string;
-  readonly heroAlt: string;
-  /** The v2 hero picture (public/assets/gen), its alt text and its frame shape. */
+  /** The picture beside the headline (public/assets/gen). A cut-out picture sits in a square. */
   readonly scene: { readonly src: string; readonly alt: string; readonly square?: boolean };
   readonly chips: readonly { label: string; value: string }[];
   readonly tabs: readonly FeatureTabContent[];
   readonly faq: readonly FaqItem[];
+  /** The line on its card, on the features page and under the other features. */
   readonly hubBlurb: string;
-  readonly object: string;
-  readonly mock: MiniMockKind;
 }
 
 export const FEATURES: readonly FeaturePage[] = [
@@ -47,8 +48,6 @@ export const FEATURES: readonly FeaturePage[] = [
     description: 'Every way to get a contact into Linkist with its context: an NFC tap, a QR code, a business-card scan, phone, CSV and VCF import, voice notes, tags and AI Enrichment for the gaps.',
     headline: ['Save the contact. Save the ', 'context', '.'],
     lede: 'Capture people however they arrive, note the context, and let AI fill the gaps.',
-    heroScreen: 'v6-capture',
-    heroAlt: 'Capture their card: their Linkist QR, a paper card, or what they told you',
     scene: { src: '/assets/gen/hero-tap.webp', alt: 'A hand tapping a Linkist NFC card on a phone' },
     chips: [
       { label: 'Ways to capture', value: '6' },
@@ -67,8 +66,6 @@ export const FEATURES: readonly FeaturePage[] = [
       { q: 'Can I record a voice note at the stand?', a: 'Yes. Record where you met and what mattered while it is fresh; it stays with the contact.' },
     ],
     hubBlurb: 'NFC tap, QR, card scan, import, voice notes and AI Enrichment.',
-    object: 'capture',
-    mock: { kind: 'tap', label: 'A card tapping a phone, then the profile is shared' },
   },
   {
     slug: 'find',
@@ -78,8 +75,6 @@ export const FEATURES: readonly FeaturePage[] = [
     description: 'Search your network with what you remember, define who you are looking for and see who fits, watch which relationships are warming or cooling, and post what you need.',
     headline: ['Find the people worth your ', 'attention', '.'],
     lede: 'Search in plain words, define who you are looking for, see who fits, and know which relationships are going quiet.',
-    heroScreen: 'v6-icpdetail',
-    heroAlt: 'A connection profile: the ideal customer described and matched',
     scene: { src: '/assets/gen/uc-find.webp', alt: 'A professional in a hotel lobby searching his contacts on his phone' },
     chips: [
       { label: 'Search', value: 'Plain words' },
@@ -97,8 +92,6 @@ export const FEATURES: readonly FeaturePage[] = [
       { q: 'How does Linkist decide a relationship is cooling?', a: 'From activity: when you last met, wrote or were nudged. The Relationship Heat Map groups contacts into warming up, cooling down and cold.' },
     ],
     hubBlurb: 'Natural-Language Search, ICP Matching, Relationship Heat Map and Network Ask.',
-    object: 'search',
-    mock: { kind: 'icp', label: 'ICP chips lighting up on matches', items: ['Fintech', 'Founder', 'Dubai', 'Series A'], count: '12 matches' },
   },
   {
     slug: 'act',
@@ -108,8 +101,6 @@ export const FEATURES: readonly FeaturePage[] = [
     description: 'Start the day with the actions that matter, plan the week, get nudged before a follow-up slips, ask for a warm introduction and let AI draft the message.',
     headline: ['Know what to do ', 'next', '.'],
     lede: 'The day opens with your most important actions, the week has a plan, and nothing slips without a nudge.',
-    heroScreen: 'v6-home',
-    heroAlt: 'Home screen with the nudges that need action',
     scene: { src: '/assets/gen/uc-many.webp', alt: 'A busy professional walking through an airport checking her phone' },
     chips: [
       { label: 'Every morning', value: 'Top Actions' },
@@ -128,8 +119,6 @@ export const FEATURES: readonly FeaturePage[] = [
       { q: 'What is the deal-tracking mini-CRM?', a: 'A light pipeline for the opportunities behind your relationships, on Pro and Team. It is not a full sales CRM and does not try to be.' },
     ],
     hubBlurb: 'Top Actions, Weekly Planner, Intelligent Nudges, Smart Signals, Warm Introductions and AI Follow-up.',
-    object: 'nudge',
-    mock: { kind: 'day', label: 'Top Actions ticking off', items: [['Follow up with Julian', 'GITEX'], ['Reply to Sara about the intro', 'Fintech'], ['Book coffee with Omar', 'Cooling down']] },
   },
   {
     slug: 'profiles',
@@ -139,8 +128,6 @@ export const FEATURES: readonly FeaturePage[] = [
     description: 'A live digital business card with your photo, a personal URL, up to 5 profiles, templates and a branded QR code, shared by tap, QR, link, email or SMS.',
     headline: ['One live profile. Every way to ', 'share it', '.'],
     lede: 'Your digital business card updates wherever it has been shared. Add a personal URL, more profiles and your branding as you grow.',
-    heroScreen: 'profile-zayn',
-    heroAlt: 'A public Linkist profile page',
     scene: { src: '/assets/gen/cards-cut.webp', alt: 'Linkist NFC cards in metal, wood and PVC', square: true },
     chips: [
       { label: 'Profiles on Pro', value: '5' },
@@ -159,8 +146,6 @@ export const FEATURES: readonly FeaturePage[] = [
       { q: 'Is the profile public?', a: 'The profile you share is public at its address. What it shows is up to you, field by field.' },
     ],
     hubBlurb: 'Digital business card, personal URL, several profiles, templates and sharing.',
-    object: 'profile',
-    mock: { kind: 'share', label: 'A profile shared to two people', front: ['Olivia Jones', 'Student of Fine Arts, NYU Abu Dhabi'], back: ['Saved by Omar K.', 'Met at Art Dubai'] },
   },
   {
     slug: 'teams',
@@ -170,8 +155,6 @@ export const FEATURES: readonly FeaturePage[] = [
     description: 'The Team plan for companies: contact sharing across the team, a centralised admin console, company branding on every card, a team directory, and relationship history that stays with the company.',
     headline: ['Relationships that ', 'stay', ' with the company.'],
     lede: 'Share contacts across the team, brand every card, and keep the relationship history when someone moves on.',
-    heroScreen: 'v6-contacts',
-    heroAlt: 'Contacts with network health and exchanges',
     scene: { src: '/assets/gen/uc-leave.webp', alt: 'A person leaving an office carrying a box of belongings' },
     chips: [
       { label: 'Availability', value: '{{status:team}}' },
@@ -189,8 +172,6 @@ export const FEATURES: readonly FeaturePage[] = [
       { q: 'Is there an Enterprise plan?', a: 'Not yet. Enterprise is upcoming; single sign-on and CRM and HRMS integration are planned for it. Contact us to talk.' },
     ],
     hubBlurb: 'Shared contacts, admin console, company branding and a team directory.',
-    object: 'team',
-    mock: { kind: 'share', label: 'Two contact cards sliding apart, one shared with the team', front: ['Julian Baptiste', 'Nadir Fintech'], back: ['Shared with Sales', 'History kept'] },
   },
 ];
 

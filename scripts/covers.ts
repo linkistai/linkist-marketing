@@ -7,19 +7,16 @@
  *   pnpm covers <slug>     one post, rendered again even if it exists
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { dirname } from 'node:path';
+import type { BrowserContext } from '@playwright/test';
 import { getPosts } from '../src/lib/blog';
+import { fontsReady, withBrowser, withWindow } from './lib/browser';
+import { inProject, run, typedNames } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
-
-const data = (file: string) => (existsSync(file) ? `data:image/png;base64,${readFileSync(file).toString('base64')}` : '');
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const text = (words: string) => words.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function html(title: string, eyebrow: string) {
-  const mark = data(join(root, 'public/brand/mark.png'));
+  const mark = readFileSync(inProject('public/brand/mark.png'), 'base64');
   const size = title.length > 60 ? 76 : title.length > 40 ? 88 : 100;
   return `<!doctype html><html><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,35 +37,29 @@ function html(title: string, eyebrow: string) {
 </style></head><body>
 <div class="glow"></div>
 <div class="wrap">
-  <span class="brand">${mark ? `<img src="${mark}" alt="">` : ''}Linkist</span>
-  <p class="eyebrow">${esc(eyebrow)}</p>
-  <h1>${esc(title)}</h1>
+  <span class="brand"><img src="data:image/png;base64,${mark}" alt="">Linkist</span>
+  <p class="eyebrow">${text(eyebrow)}</p>
+  <h1>${text(title)}</h1>
 </div>
 <div class="rail"></div><span class="dot" style="left:calc(96px + 34% - 8px)"></span>
 </body></html>`;
 }
 
-async function main() {
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
-  const page = await ctx.newPage();
+async function drawCovers(context: BrowserContext) {
+  const page = await context.newPage();
   let n = 0;
   for (const post of getPosts()) {
-    const file = join(root, 'public', post.cover.replace(/^\//, ''));
-    if (only.length ? !only.includes(post.slug) : existsSync(file)) continue;
+    const file = inProject('public', post.cover.replace(/^\//, ''));
+    if (typedNames.length ? !typedNames.includes(post.slug) : existsSync(file)) continue;
     mkdirSync(dirname(file), { recursive: true });
     await page.setContent(html(post.title, post.categoryLabel), { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     await page.waitForTimeout(300);
     await page.screenshot({ path: file, type: 'jpeg', quality: 84 });
     console.log(`  ok ${post.cover}`);
     n += 1;
   }
-  await browser.close();
   console.log(`${n} cover(s) rendered.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() => withBrowser((browser) => withWindow(browser, { viewport: { width: 1600, height: 900 } }, drawCovers)));

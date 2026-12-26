@@ -10,15 +10,15 @@
  *   pnpm capture:v6 home share only those screens
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { chromium } from '@playwright/test';
+import { pathToFileURL } from 'node:url';
+import type { Page } from '@playwright/test';
 import sharp from 'sharp';
+import { withBrowser } from './lib/browser';
+import { inProject, run, typed, typedNames } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = join(root, '../prototype-v6/linkist_prm_v6.html');
-const outDir = join(root, 'public/screens');
-const logPath = join(root, 'captures/v6-log.json');
+const src = inProject('../prototype-v6/linkist_prm_v6.html');
+const outDir = inProject('public/screens');
+const logPath = inProject('captures/v6-log.json');
 
 /** Each screen: the JavaScript that opens it inside the prototype, and what it shows. */
 export const V6_SCREENS: Record<string, { open: string; caption: string }> = {
@@ -52,27 +52,18 @@ export const V6_SCREENS: Record<string, { open: string; caption: string }> = {
  * the height that makes 4:3. Profile samples have no top bar, so only their status bar goes.
  */
 async function writeCrop(file: string, name: string) {
-  const dir = join(outDir, 'crops');
+  const dir = `${outDir}/crops`;
   mkdirSync(dir, { recursive: true });
   const meta = await sharp(file).metadata();
   const w = meta.width ?? 780;
   const h = meta.height ?? 1688;
   const top = Math.round((h * (name.startsWith('profile-') ? 44 : 100)) / 844);
   const height = Math.min(Math.round((w * 3) / 4), h - top);
-  await sharp(file).extract({ left: 0, top, width: w, height }).webp({ quality: 86 }).toFile(join(dir, `${name.startsWith('profile-') ? name : `v6-${name}`}-43.webp`));
+  await sharp(file).extract({ left: 0, top, width: w, height }).webp({ quality: 86 }).toFile(`${dir}/${name.startsWith('profile-') ? name : `v6-${name}`}-43.webp`);
 }
 
-async function main() {
-  if (!existsSync(src)) throw new Error(`prototype not found at ${src}`);
-  const args = process.argv.slice(2);
-  const sheet = args.includes('--sheet');
-  const only = args.filter((a) => !a.startsWith('--'));
-  const names = only.length ? only : Object.keys(V6_SCREENS);
-  mkdirSync(outDir, { recursive: true });
-  mkdirSync(dirname(logPath), { recursive: true });
-
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 600, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'dark' });
+/** Opens and pictures the screens, and returns the names of those that worked. */
+async function pictureScreens(page: Page, names: readonly string[]): Promise<string[]> {
   await page.goto(pathToFileURL(src).href);
   await page.addStyleTag({ content: '.dev-toolbar,.dev-toolbar-btn,[class*="system-btn"],#systemBtn{display:none!important} .phone-frame{border:0!important;border-radius:0!important;box-shadow:none!important;width:390px!important;height:844px!important} .screen{scrollbar-width:none} *{animation-duration:0s!important;transition-duration:0s!important}' });
   await page.waitForTimeout(500);
@@ -89,7 +80,7 @@ async function main() {
       await page.evaluate(s.open);
       await page.waitForTimeout(350);
       const frame = page.locator('.phone-frame');
-      const file = join(outDir, `v6-${name}.png`);
+      const file = `${outDir}/v6-${name}.png`;
       await frame.screenshot({ path: file, type: 'png' });
       const meta = await sharp(file).metadata();
       await writeCrop(file, name);
@@ -100,18 +91,27 @@ async function main() {
       console.warn(`  fail ${name}: ${(e as Error).message.split('\n')[0]}`);
     }
   }
-  await browser.close();
   writeFileSync(logPath, JSON.stringify(log, null, 2) + '\n');
-  // The owner's profile samples get the same crop so the use-case cards can show either kind.
-  for (const f of readdirSync(outDir).filter((n) => /^profile-.*\.webp$/.test(n))) await writeCrop(join(outDir, f), f.replace(/\.webp$/, ''));
+  return done;
+}
 
-  if (sheet && done.length) {
+async function main() {
+  if (!existsSync(src)) throw new Error(`prototype not found at ${src}`);
+  mkdirSync(outDir, { recursive: true });
+  mkdirSync(inProject('captures'), { recursive: true });
+  const done = await withBrowser(async (browser) =>
+    pictureScreens(await browser.newPage({ viewport: { width: 600, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'dark' }), typedNames.length ? typedNames : Object.keys(V6_SCREENS)),
+  );
+  // The owner's profile samples get the same crop so the use-case cards can show either kind.
+  for (const f of readdirSync(outDir).filter((n) => /^profile-.*\.webp$/.test(n))) await writeCrop(`${outDir}/${f}`, f.replace(/\.webp$/, ''));
+
+  if (typed.includes('--sheet') && done.length) {
     const cell = { w: 195, h: 422 };
     const cols = 6;
     const rows = Math.ceil(done.length / cols);
     const tiles = await Promise.all(
       done.map(async (n, i) => ({
-        input: await sharp(join(outDir, `v6-${n}.png`)).resize(cell.w, cell.h).toBuffer(),
+        input: await sharp(`${outDir}/v6-${n}.png`).resize(cell.w, cell.h).toBuffer(),
         left: (i % cols) * (cell.w + 16) + 16,
         top: Math.floor(i / cols) * (cell.h + 40) + 16,
       })),
@@ -122,12 +122,9 @@ async function main() {
     await sharp({ create: { width: w, height: h, channels: 3, background: '#222' } })
       .composite([...tiles, { input: Buffer.from(`<svg width="${w}" height="${h}">${labels.join('')}</svg>`), left: 0, top: 0 }])
       .jpeg({ quality: 82 })
-      .toFile(join(root, 'captures/v6-sheet.jpg'));
+      .toFile(inProject('captures/v6-sheet.jpg'));
     console.log('sheet: captures/v6-sheet.jpg');
   }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+run(main);

@@ -114,42 +114,37 @@ export const STAGES: readonly Stage[] = [
   },
 ];
 
-
-/** "What powers Linkist": four capability cards, each with a 3D object slot and an animated mini mockup. */
+/** One of the four abilities under "What powers Linkist": a line about it, a small moving picture, and the feature page that tells more. */
 export interface Capability {
   readonly title: string;
   readonly body: string;
-  readonly href: string;
-  readonly object: string;
   readonly mock: MiniMockKind;
+  readonly href: string;
 }
+
 export const CAPABILITIES: readonly Capability[] = [
   {
     title: 'AI Enrichment',
     body: 'Turns incomplete contacts into rich records.',
     href: '/features/capture',
-    object: 'enrich',
     mock: { kind: 'enrich', label: 'A contact record filling in', fields: [['Name', 'Julian Baptiste', false], ['Company', 'Nadir Fintech', true], ['Role', 'Co-founder', true], ['Met at', 'GITEX, hall 4', false]] },
   },
   {
     title: 'Natural-Language Search',
     body: 'Find people by what you remember, not exact names.',
     href: '/features/find',
-    object: 'search',
     mock: { kind: 'search', label: 'A search typed in plain words with two results', query: 'fintech founder I met at GITEX', results: [['JB', 'Julian Baptiste', 'Nadir Fintech'], ['SM', 'Sara Mansour', 'Fintech, Series A']] },
   },
   {
     title: 'ICP Matching',
     body: 'Say who you are looking for. See who fits.',
     href: '/features/find',
-    object: 'icp',
     mock: { kind: 'icp', label: 'ICP chips lighting up on matches', items: ['Fintech', 'Founder', 'Dubai', 'Series A'], count: '12 matches' },
   },
   {
     title: 'Intelligent Nudges',
     body: 'See what changed and what needs action today.',
     href: '/features/act',
-    object: 'nudge',
     mock: { kind: 'nudge', label: 'A nudge dropping in', title: 'You met Julian at GITEX', note: 'Want to follow up?', actions: ['Draft a message', 'Later'] },
   },
 ];

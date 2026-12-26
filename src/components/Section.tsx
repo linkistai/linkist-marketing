@@ -1,84 +1,69 @@
 import type { ReactNode } from 'react';
+import { cx } from '@/lib/cx';
 
-/**
- * Section rhythm (brief 5): eyebrow in crimson small caps, headline with one coral phrase, a
- * one-sentence lede, then the visual. Grounds alternate near-black (bg), charcoal and a slightly
- * lifted charcoal; `glow` adds the prototype's radial crimson light rising from the bottom.
- */
-export function Section({
-  id,
-  children,
-  tone = 'bg',
-  tight,
-  glow,
-  className = '',
-}: {
-  id?: string;
-  children: ReactNode;
-  tone?: 'bg' | 'charcoal' | 'lifted';
-  tight?: boolean;
-  glow?: boolean;
-  className?: string;
-}) {
-  const toneClass = tone === 'charcoal' ? 'section--charcoal' : tone === 'lifted' ? 'section--lifted' : '';
+interface SectionProps {
+  readonly id?: string;
+  /** The ground it stands on: the page's own near-black, or charcoal between two hairlines. */
+  readonly tone?: 'charcoal';
+  /** Red light rising from the bottom edge. */
+  readonly glow?: boolean;
+  readonly className?: string;
+  readonly children: ReactNode;
+}
+
+/** A band of the page with its content on the page's container. */
+export function Section({ id, tone, glow, className, children }: SectionProps) {
   return (
-    <section id={id} className={`section ${tight ? 'section--tight' : ''} ${toneClass} ${glow ? 'section--glow' : ''} ${className}`}>
+    <section id={id} className={cx('section', tone && 'section--charcoal', glow && 'section--glow', className)}>
       <div className="container">{children}</div>
     </section>
   );
 }
 
-export function Eyebrow({ children, accent, className = '' }: { children: ReactNode; accent?: boolean; className?: string }) {
-  return <p className={`eyebrow ${accent ? 'eyebrow--accent' : ''} ${className}`}>{children}</p>;
-}
-
-export function Headline({ as: Tag = 'h2', size = 2, children, className = '' }: { as?: 'h1' | 'h2' | 'h3'; size?: 1 | 2 | 3; children: ReactNode; className?: string }) {
-  return <Tag className={`display-${size} mt-4 ${className}`}>{children}</Tag>;
-}
-
-export function Lede({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <p className={`lede mt-4 ${className}`}>{children}</p>;
+interface SectionHeadProps {
+  readonly id?: string;
+  /** The section's number on the home page; it takes the place of the eyebrow's dot. */
+  readonly num?: string;
+  readonly eyebrow?: string;
+  readonly title: ReactNode;
+  readonly lede?: ReactNode;
+  readonly center?: boolean;
 }
 
 /**
- * Section head (v2): mono eyebrow (with an optional section number), H2 and lede. Centred, or split:
- * eyebrow and H2 on the left, the lede on the right, bottom-aligned. Page-level H1 heads keep the
- * stacked layout.
+ * The top of a section (v2): eyebrow, H2 and one sentence. The sentence sits to the right of the heading and
+ * drops under it when there is no room; `center` stacks all three in the middle.
  */
-export function SectionHead({ eyebrow, title, lede, center, as, size, num, id }: { eyebrow?: string; title: ReactNode; lede?: ReactNode; center?: boolean; as?: 'h1' | 'h2' | 'h3'; size?: 1 | 2 | 3; num?: string; id?: string }) {
-  const Tag = as ?? 'h2';
-  const eyebrowEl = eyebrow ? (
-    <p className={`eyebrow ${num ? 'eyebrow--plain' : ''} ${center ? 'justify-center' : ''}`}>
-      {num ? <span className="eyebrow__num">{num}</span> : null}
-      {eyebrow}
-    </p>
-  ) : null;
-  const heading = (
-    <Tag id={id} className={`display-${size ?? (Tag === 'h1' ? 1 : 2)} ${eyebrow ? 'mt-[18px]' : ''}`}>
-      {title}
-    </Tag>
+export function SectionHead({ id, num, eyebrow, title, lede, center }: SectionHeadProps) {
+  const words = (
+    <>
+      {eyebrow && (
+        <p className={cx('eyebrow', num && 'eyebrow--plain', center && 'justify-center')}>
+          {num && <span className="eyebrow__num">{num}</span>}
+          {eyebrow}
+        </p>
+      )}
+      <h2 id={id} className={cx('display-2', eyebrow && 'mt-[18px]')}>
+        {title}
+      </h2>
+    </>
   );
-  if (center || Tag === 'h1' || !lede) {
+  if (lede && !center)
     return (
-      <div className={center ? 'mx-auto max-w-[860px] text-center [&_.lede]:mx-auto' : 'max-w-[900px]'} data-reveal="rise">
-        {eyebrowEl}
-        {heading}
-        {lede ? <p className="lede mt-[22px]">{lede}</p> : null}
+      <div data-reveal="rise" className="grid items-end gap-x-16 gap-y-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))]">
+        <div>{words}</div>
+        <p className="lede max-w-[560px]">{lede}</p>
       </div>
     );
-  }
   return (
-    <div className="grid items-end gap-x-16 gap-y-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))]" data-reveal="rise">
-      <div>
-        {eyebrowEl}
-        {heading}
-      </div>
-      <p className="lede max-w-[560px]">{lede}</p>
+    <div data-reveal="rise" className={center ? 'mx-auto max-w-[860px] text-center' : 'max-w-[900px]'}>
+      {words}
+      {lede && <p className="lede mx-auto mt-[22px]">{lede}</p>}
     </div>
   );
 }
 
-/** The outcome box that closes every stage and use case (v2: red-tinted panel, mono label). */
+/** The red panel that closes a stage or a use case with what comes of it. */
 export function Outcome({ label = 'Outcome', children }: { label?: string; children: ReactNode }) {
   return (
     <p className="outcome">
@@ -88,29 +73,29 @@ export function Outcome({ label = 'Outcome', children }: { label?: string; child
   );
 }
 
-/** Check-mark bullets (v2). */
-export function Bullets({ items, className = '' }: { items: readonly ReactNode[]; className?: string }) {
+/** A list with a tick in front of every line. */
+export function Bullets({ items, className }: { items: readonly string[]; className?: string }) {
   return (
-    <ul className={`bullets ${className}`}>
-      {items.map((b, i) => (
-        <li key={i}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <ul className={cx('bullets', className)}>
+      {items.map((line) => (
+        <li key={line}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 6 9 17l-5-5" />
           </svg>
-          <span>{b}</span>
+          <span>{line}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Capability chips (glossary spellings). */
-export function Tags({ items, accent, className = '' }: { items: readonly string[]; accent?: boolean; className?: string }) {
+/** The capabilities a stage or a use case draws on, as small chips spelled the way the glossary spells them. */
+export function Tags({ items, className }: { items: readonly string[]; className?: string }) {
   return (
-    <ul className={`flex flex-wrap gap-2 ${className}`} aria-label="Capabilities">
-      {items.map((t) => (
-        <li key={t} className={`tag ${accent ? 'tag--accent' : ''}`}>
-          {t}
+    <ul aria-label="Capabilities" className={cx('flex flex-wrap gap-2', className)}>
+      {items.map((name) => (
+        <li key={name} className="tag">
+          {name}
         </li>
       ))}
     </ul>

@@ -59,7 +59,7 @@ export default function CustomersPage() {
         eyebrow="Customers"
         title={
           <>
-            No named customers yet. Here is <span className="em-coral">why</span>.
+            Why we name <span className="em-coral">no customers</span> yet.
           </>
         }
         lede="Linkist names customers only with written consent, and none has given it yet. No invented quotes, just what can be shown."
@@ -73,7 +73,7 @@ export default function CustomersPage() {
       <Section tone="charcoal">
         <div className="grid gap-10 lg:grid-cols-2">
           <div data-reveal="rise">
-            <p className="eyebrow">The honest version</p>
+            <p className="eyebrow">What we have</p>
             <h2 className="display-2 mt-4">
               What this site <span className="em-coral">can show</span> today.
             </h2>
@@ -87,14 +87,14 @@ export default function CustomersPage() {
             </ul>
             <p className="mt-6 text-sm text-muted">The founder story and the team are published when the company confirms them, not before.</p>
           </div>
-          <div className="card sweep sweep--featured self-start p-6 sm:p-8" data-reveal="rise">
+          <div className="card card--featured self-start p-6 sm:p-8" data-reveal="rise">
             <p className="eyebrow">Design partners</p>
             <h2 className="display-3 mt-3">Help shape what ships next.</h2>
             <p className="mt-3 text-body">Linkist wants a few professionals and teams who meet many people, will use it weekly, say what is wrong, and only if they choose, be named later.</p>
             <ul className="mt-4 flex flex-col gap-2 text-sm text-body">
               <li>A short call a month, no more.</li>
               <li>A direct line to the team for what you find.</li>
-              <li>Nothing is published about you without written consent.</li>
+              <li>Your name and your words appear only after you agree in writing.</li>
             </ul>
             <p className="mt-4 text-xs text-muted">What partners receive in return is being settled by the company and will be stated here before anyone is asked to commit.</p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -113,7 +113,7 @@ export default function CustomersPage() {
           {EXAMPLES.map((e) => (
             <li key={e.title} className="card flex flex-col gap-4 p-6">
               <div>
-                <p className="eyebrow eyebrow--accent text-[11px]">{e.who}</p>
+                <p className="eyebrow text-[11px]">{e.who}</p>
                 <h3 className="display-3 mt-2 text-[22px]">{e.title}</h3>
                 <p className="mt-2 text-sm text-body">{e.body}</p>
               </div>
@@ -123,13 +123,13 @@ export default function CustomersPage() {
         </ul>
       </Section>
 
-      <Section tone="lifted" tight>
+      <Section tone="charcoal">
         <SectionHead eyebrow="The situations" title="Built for five real working days." lede="Pick the one that is your week." />
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-reveal="rise" data-reveal-stagger="0.05">
           {USE_CASES.map((u) => (
             <li key={u.slug}>
               <Link href={`/use-cases/${u.slug}`} className="card card--hover block h-full p-5 no-underline">
-                <p className="eyebrow eyebrow--accent text-[11px]">{u.short}</p>
+                <p className="eyebrow text-[11px]">{u.short}</p>
                 <p className="mt-2 font-semibold">{u.title}</p>
               </Link>
             </li>
@@ -137,7 +137,7 @@ export default function CustomersPage() {
         </ul>
       </Section>
 
-      <ClosingBand href={J.individual} line1="Be one of the first." line2="Start with an email or a mobile number." reassurance="Free, no card needed. Nothing published without consent." />
+      <ClosingBand href={J.individual} line1="Your network next?" line2="Start with an email or a mobile number." reassurance="Free, no card needed. We never publish your name without asking." />
     </>
   );
 }

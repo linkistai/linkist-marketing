@@ -8,7 +8,7 @@ import { ClosingBand } from '@/components/ClosingBand';
 import { Faq } from '@/components/Faq';
 import { FeatureTabs } from '@/components/FeatureTabs';
 import { PageHero } from '@/components/PageHero';
-import { ScreenFrame } from '@/components/ScreenFrame';
+import { BrowserFrame, PhoneFrame } from '@/components/ScreenFrame';
 import { SectionHead } from '@/components/Section';
 import { PROTO_ALT, TALL_SCREENS, type ProtoScreen } from '@/content/design';
 import { FEATURES, featureBySlug } from '@/content/features';
@@ -59,10 +59,10 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
           <div className="v2-glow w-[min(100%,440px)]" aria-hidden="true" />
           {t.kind === 'phone' ? (
             <div className="relative w-full max-w-[280px]">
-              <ScreenFrame kind="phone" src={src} alt={preview ? PROTO_ALT[t.screen as ProtoScreen] : t.alt} preview={preview} full={preview} tall={preview ? TALL_SCREENS[t.screen as ProtoScreen] : undefined} className="!max-w-none" />
+              <PhoneFrame src={src} alt={preview ? PROTO_ALT[t.screen as ProtoScreen] : t.alt} preview={preview} tall={preview ? TALL_SCREENS[t.screen as ProtoScreen] : undefined} className="!max-w-none" />
             </div>
           ) : (
-            <ScreenFrame kind="browser" src={src} alt={t.alt} preview={preview} />
+            <BrowserFrame src={src} alt={t.alt} />
           )}
         </div>
       ),

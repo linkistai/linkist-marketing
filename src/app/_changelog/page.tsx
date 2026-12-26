@@ -3,11 +3,12 @@ import { PageHero } from '@/components/PageHero';
 import { ClosingBand } from '@/components/ClosingBand';
 import { Newsletter } from '@/components/forms/Newsletter';
 import { Section } from '@/components/Section';
-import { CHANGELOG, IN_PRODUCT, UPCOMING, type ChangeTag } from '@/content/changelog';
+import { CHANGELOG, IN_PRODUCT, UPCOMING, type Change, type ChangeTag } from '@/content/changelog';
+import { longDate } from '@/lib/dates';
 import { pageMeta } from '@/lib/site';
 import { J } from '@/content/journeys';
 
-export const metadata: Metadata = pageMeta('Changelog', 'What changed at Linkist, by date, from public sources: the website, the blog, the legal documents. Product release notes join the page when the team publishes them.', '/changelog', { image: '/og/changelog.png' });
+export const metadata: Metadata = pageMeta('Changelog', 'Dated changes at Linkist, from public sources: the website, the blog, the legal documents. Product release notes join the page when the team publishes them.', '/changelog', { image: '/og/changelog.png' });
 
 const TONE: Record<ChangeTag, string> = {
   Product: '#D41A38',
@@ -16,10 +17,32 @@ const TONE: Record<ChangeTag, string> = {
   Legal: '#8E8A84',
 };
 
-const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const NEWEST_FIRST = [...CHANGELOG].sort((a, b) => b.date.localeCompare(a.date));
 
-/** Dated public events on a timeline, then what the product holds today, then what it says is coming (C17). */
+/** One dated event on the timeline, with a dot in its kind's colour. */
+function Event({ date, tag, title, items, source }: Change) {
+  const colour = TONE[tag];
+  return (
+    <li className="relative pb-10 last:pb-0" data-reveal="rise">
+      <span aria-hidden="true" className="absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4" style={{ background: colour, borderColor: 'var(--color-bg-alt, #0a0a0b)', boxShadow: `0 0 14px ${colour}` }} />
+      <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+        <time dateTime={date}>{longDate(date)}</time>
+        <b className="rounded-md bg-surface2 px-2 py-0.5 text-xs font-semibold text-text">{tag}</b>
+      </div>
+      <h2 className="display-3 mt-2">{title}</h2>
+      <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-body">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p className="mt-3 font-body text-[11px] text-muted">Source: {source}</p>
+    </li>
+  );
+}
+
 /**
+ * Dated public events on a timeline, then what the product holds today, then what it says is coming (C17).
+ *
  * Removed from the website on 29 September 2026 (owner). The folder is private (`_changelog`, outside
  * routing), /changelog redirects to the blog (next.config.ts), and nothing links here. To publish it again:
  * rename the folder to `changelog`, drop the redirect, and put the footer link and the sitemap entry back.
@@ -32,36 +55,21 @@ export default function ChangelogPage() {
         eyebrow="Changelog"
         title={
           <>
-            What changed, <span className="em-coral">by date</span>.
+            Every change, <span className="em-coral">with its date</span>.
           </>
         }
         lede="Dated public events only. Undated product facts and what is coming sit below."
       />
 
-      <Section tone="charcoal" tight>
+      <Section tone="charcoal">
         <ol className="relative mx-auto max-w-3xl border-l border-line pl-8">
-          {[...CHANGELOG].sort((a, b) => b.date.localeCompare(a.date)).map((c, i) => (
-            <li key={`${c.date}-${i}`} className="relative pb-10 last:pb-0" data-reveal="rise">
-              <span aria-hidden="true" className="absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4" style={{ background: TONE[c.tag], borderColor: 'var(--color-bg-alt, #0a0a0b)', boxShadow: `0 0 14px ${TONE[c.tag]}` }} />
-              <p className="flex flex-wrap items-center gap-3 text-sm text-muted">
-                <time dateTime={c.date}>{fmt(c.date)}</time>
-                <span className="rounded-md px-2 py-0.5 text-xs font-semibold" style={{ background: 'var(--color-surface2)', color: 'var(--color-text)' }}>
-                  {c.tag}
-                </span>
-              </p>
-              <h2 className="display-3 mt-2">{c.title}</h2>
-              <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-body">
-                {c.items.map((it) => (
-                  <li key={it}>{it}</li>
-                ))}
-              </ul>
-              <p className="mt-3 font-body text-[11px] text-muted">Source: {c.source}</p>
-            </li>
+          {NEWEST_FIRST.map((event) => (
+            <Event key={`${event.date} ${event.title}`} {...event} />
           ))}
         </ol>
       </Section>
 
-      <Section tight id="today">
+      <Section id="today">
         <div className="grid gap-10 lg:grid-cols-2">
           <div data-reveal="rise">
             <p className="eyebrow">In the product today</p>
@@ -95,7 +103,7 @@ export default function ChangelogPage() {
               <p className="font-semibold">Release notes by email</p>
               <p className="mt-1 text-sm text-body">Product notes and new articles, occasionally. Product release notes join this page when the team publishes them.</p>
               <div className="mt-4">
-                <Newsletter label="Email address" note="Occasional, no tracking, unsubscribe any time." />
+                <Newsletter label="Email address" note="Only when there is something new to say. You can leave the list at any time." />
               </div>
             </div>
           </div>

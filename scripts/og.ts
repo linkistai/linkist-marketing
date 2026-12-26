@@ -1,87 +1,88 @@
 /**
- * Open Graph images, 1200 x 630, rendered with the brand fonts from an HTML template through
- * Playwright (brief 7). Each entry: slug, title, eyebrow, optional screen from public/screens
- * (drawn in a phone at the right), optional person from public/assets/people, or an image under
- * public (blog covers) drawn as a rounded card. Blog posts are added from content/blog.
+ * The pictures that show when a page is shared (brief 7): PNG, 1200 x 630, in public/og. Each has the page's title with
+ * a line above it and one at the foot. On the right there may be an app screen in a phone or, for an article, its cover.
  *
- *   pnpm og            all entries in OG_PAGES plus one per blog post
- *   pnpm og home       one entry
+ *   pnpm og                  every page in src/content/og.ts, and every article
+ *   pnpm og home pricing     only these
+ *
+ * The fonts come from Google Fonts, so this needs the internet.
  */
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname } from 'node:path';
 import { OG_PAGES, type OgPage } from '../src/content/og';
 import { getPosts } from '../src/lib/blog';
+import { fontsReady, withBrowser, withWindow } from './lib/browser';
+import { inProject, run, typedNames } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = join(root, 'public/og');
-const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+const FOOT = 'Personal Relationship Manager. Free plan, no NFC card needed. Add one any time.';
+const TYPES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
 
-const mime = (file: string) => (file.endsWith('.png') ? 'image/png' : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
-const data = (file: string) => (existsSync(file) ? `data:${mime(file)};base64,${readFileSync(file).toString('base64')}` : '');
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** An <img> with a file of the public folder inside it. Of several names, the first that exists is used. */
+function picture(...files: string[]): string {
+  const file = files.map((name) => inProject('public', name.replace(/^\//, ''))).find(existsSync);
+  return file ? `<img src="data:${TYPES[extname(file)] ?? 'image/jpeg'};base64,${readFileSync(file, 'base64')}" alt="">` : '';
+}
 
-function html(og: OgPage) {
-  const { title, eyebrow, screen, person, image, foot } = og;
-  const mark = data(join(root, 'public/brand/mark.png'));
-  const shot = screen ? data(join(root, 'public/screens', `${screen}.png`)) || data(join(root, 'public/screens', `${screen}.webp`)) : '';
-  const cut = person ? data(join(root, 'public/assets/people', `${person}-2x.webp`)) : '';
-  const pic = image ? data(join(root, 'public', image.replace(/^\//, ''))) : '';
-  const aside = !!(shot || cut || pic);
-  const size = title.length > 72 ? 46 : title.length > 44 ? 58 : 70;
-  return `<!doctype html><html><head><meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700&family=Inter:wght@500;600&display=block" rel="stylesheet">
+const text = (words: string) => words.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+/** Long titles are set smaller. */
+const titleSize = ({ length }: string) => (length > 72 ? 46 : length > 44 ? 58 : 70);
+
+function sheet({ title, eyebrow, screen, image, foot = FOOT }: OgPage): string {
+  const phone = screen ? picture(`screens/${screen}.png`, `screens/${screen}.webp`) : '';
+  const cover = image ? picture(image) : '';
+  const beside = phone ? `<div class="phone"><div>${phone}</div></div>` : cover ? `<div class="cover">${cover}</div>` : '';
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700&family=Inter:wght@500;600&display=block">
 <style>
-  html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-  body{background:#050505;color:#fff;font-family:Inter,system-ui,sans-serif;position:relative}
-  .glow{position:absolute;left:50%;bottom:-360px;width:1100px;height:700px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(163,22,45,.42),transparent)}
-  .wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between}
-  .brand{display:inline-flex;align-items:center;gap:12px;font-family:'DM Sans';font-weight:700;font-size:38px;letter-spacing:-.02em}
-  .brand img{width:40px;height:40px}
-  .eyebrow{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#EE5064}
-  .eyebrow::before{content:'';width:9px;height:9px;border-radius:50%;background:#D41A38}
-  h1{font-family:'DM Sans';font-weight:600;font-size:${size}px;line-height:1.04;letter-spacing:-.02em;margin:18px 0 0;max-width:${aside ? 660 : 960}px;text-wrap:balance}
-  .foot{font-size:22px;color:#C9C5BF;max-width:${aside ? 620 : 960}px}
-  .phone{position:absolute;right:88px;top:96px;width:262px;height:567px;border-radius:40px;background:#0b0b0b;padding:8px;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 0 2px #3a3a3b}
-  .phone .screen{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#050505}
-  .phone img{width:100%;height:100%;object-fit:cover;object-position:top}
-  .person{position:absolute;right:56px;bottom:0;max-height:600px;max-width:520px;width:auto;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
-  .pic{position:absolute;right:72px;top:150px;width:400px;height:300px;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(3deg)}
-  .pic img{width:100%;height:100%;object-fit:cover}
-</style></head><body>
-<div class="glow"></div>
-<div class="wrap">
-  <div><span class="brand">${mark ? `<img src="${mark}" alt="">` : ''}Linkist</span>
-    <p class="eyebrow" style="margin-top:44px">${esc(eyebrow)}</p>
-    <h1>${esc(title)}</h1></div>
-  <p class="foot">${esc(foot ?? 'Personal Relationship Manager. Free plan, no NFC card needed. Add one any time.')}</p>
-</div>
-${shot ? `<div class="phone"><div class="screen"><img src="${shot}" alt=""></div></div>` : ''}
-${cut ? `<img class="person" src="${cut}" alt="">` : ''}
-${pic ? `<div class="pic"><img src="${pic}" alt=""></div>` : ''}
-</body></html>`;
+  html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+  body { position: relative; background: #050505; color: #fff; font-family: Inter, system-ui, sans-serif; }
+  /* red light from below */
+  body::before { content: ''; position: absolute; left: 50px; bottom: -360px; width: 1100px; height: 700px; border-radius: 50%; background: radial-gradient(closest-side, rgba(163, 22, 45, .42), transparent); }
+  main { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 64px 72px; }
+  .name { display: inline-flex; gap: 12px; align-items: center; font: 700 38px 'DM Sans'; letter-spacing: -.02em; }
+  .name img { width: 40px; height: 40px; }
+  .above { display: flex; gap: 10px; align-items: center; margin: 44px 0 20px; color: #ee5064; font-size: 20px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .above::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #d41a38; }
+  h1 { max-width: ${beside ? 660 : 960}px; margin: 18px 0 0; font: 600 ${titleSize(title)}px/1.04 'DM Sans'; letter-spacing: -.02em; text-wrap: balance; }
+  .foot { max-width: ${beside ? 620 : 960}px; margin: 22px 0; color: #c9c5bf; font-size: 22px; }
+  .phone { position: absolute; top: 96px; right: 88px; width: 262px; height: 567px; padding: 8px; border-radius: 40px; background: #0b0b0b; box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 0 0 2px #3a3a3b; }
+  .phone div { width: 100%; height: 100%; overflow: hidden; border-radius: 32px; background: #050505; }
+  .cover { position: absolute; top: 150px; right: 72px; width: 400px; height: 300px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .16); border-radius: 24px; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); transform: rotate(3deg); }
+  .phone img, .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .phone img { object-position: top; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <span class="name">${picture('brand/mark.png')}Linkist</span>
+    <p class="above">${text(eyebrow)}</p>
+    <h1>${text(title)}</h1>
+  </div>
+  <p class="foot">${text(foot)}</p>
+</main>
+${beside}
+</body>
+</html>`;
 }
 
-async function main() {
-  mkdirSync(outDir, { recursive: true });
-  const pages: OgPage[] = [...OG_PAGES, ...getPosts().map((p) => ({ slug: `blogs-${p.slug}`, title: p.title, eyebrow: p.categoryLabel, image: p.cover }))];
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  const page = await ctx.newPage();
-  for (const og of pages) {
-    if (only.length && !only.includes(og.slug)) continue;
-    await page.setContent(html(og), { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: join(outDir, `${og.slug}.png`), type: 'png' });
-    console.log(`  ok og/${og.slug}.png`);
-  }
-  await browser.close();
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() =>
+  withBrowser((browser) =>
+    withWindow(browser, { viewport: { width: 1200, height: 630 } }, async (context) => {
+      const page = await context.newPage();
+      const articles = getPosts().map(({ slug, title, categoryLabel, cover }): OgPage => ({ slug: `blogs-${slug}`, title, eyebrow: categoryLabel, image: cover }));
+      const wanted = [...OG_PAGES, ...articles].filter(({ slug }) => typedNames.length === 0 || typedNames.includes(slug));
+      for (const og of wanted) {
+        await page.setContent(sheet(og), { waitUntil: 'networkidle' });
+        await fontsReady(page);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: inProject('public/og', `${og.slug}.png`) });
+        console.log(`og/${og.slug}.png`);
+      }
+    }),
+  ),
+);

@@ -24,7 +24,7 @@ export default function ExperiencePage() {
       <section className="section pt-[clamp(120px,14vw,170px)]">
         <div className="container">
           <div className="mx-auto max-w-[760px] text-center" data-reveal="rise">
-            <p className="eyebrow eyebrow--accent justify-center">The Linkist difference</p>
+            <p className="eyebrow justify-center">The Linkist difference</p>
             <h1 className="display-1 mt-5">
               {EXPERIENCE.title}
               <br />

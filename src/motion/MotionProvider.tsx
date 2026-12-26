@@ -2,37 +2,16 @@
 
 import { useEffect } from 'react';
 import { initReveals } from './reveal';
+import { chosenMotion, motionIsOn } from './setting';
 
-/**
- * Motion is on by default for everyone, whatever the device's reduced-motion setting (owner,
- * 25 September 2026, D59). The inline script in layout.tsx decides html[data-motion] before first
- * paint from `?motion=on|off` and the footer switch's saved choice; this is the fallback, and it
- * starts the scroll reveals when motion is on.
- */
+/** Starts the scroll reveals when motion is on, and settles the setting if the inline script in layout.tsx could not. */
 export function MotionProvider() {
   useEffect(() => {
-    const html = document.documentElement;
-    if (!html.dataset['motion']) {
-      const force = new URLSearchParams(window.location.search).get('motion');
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem('linkist-motion-2');
-      } catch {
-        /* ignore */
-      }
-      html.dataset['motion'] = force === 'off' ? 'off' : force === 'on' ? 'on' : saved === 'off' ? 'off' : 'on';
-    }
-    const on = html.dataset['motion'] === 'on';
-    let stop: (() => void) | undefined;
-    let cancelled = false;
-    if (on)
-      void initReveals().then((s) => {
-        if (cancelled) s();
-        else stop = s;
-      });
+    document.documentElement.dataset['motion'] ||= chosenMotion();
+    if (!motionIsOn()) return;
+    const reveals = initReveals();
     return () => {
-      cancelled = true;
-      stop?.();
+      void reveals.then((undo) => undo());
     };
   }, []);
   return null;

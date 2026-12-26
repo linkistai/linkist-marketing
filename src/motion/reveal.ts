@@ -1,40 +1,45 @@
 /**
- * Scroll reveals (v2): once, as the element crosses 40 px into the viewport, 900 ms, a 30 px rise
- * that also clears a 6 px blur, cubic-bezier(.16,1,.3,1); staggered children 80 ms apart, at most 5.
- * GSAP and ScrollTrigger load lazily so a page pays for them only when motion is on.
+ * Scroll reveals (v2). A block marked data-reveal="rise", "lift" or "fade" plays once, as its top passes
+ * 40 px above the bottom edge of the screen: 900 ms, rising 30 px out of a slight blur, or for "fade" only
+ * fading in. With data-reveal-stagger="0.08" its children play one after another instead.
  *
- * Markup: data-reveal="rise|fade|lift" on the element; data-reveal-stagger="0.08" animates
- * its children in sequence instead. Elements already in view at init are left as they are, so
- * nothing above the fold (the LCP headline included) ever waits for JavaScript.
+ * Blocks that already show when the page opens are left as they are, so the headline never waits for a
+ * script, and GSAP loads only when motion is on.
  */
+const FROM = {
+  rise: { opacity: 0, y: 30, filter: 'blur(6px)' },
+  fade: { opacity: 0, y: 0, filter: 'none' },
+} as const;
+const TO = { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out', clearProps: 'transform,filter' } as const;
+
+/** The longest wait between two children, in seconds. */
+const LONGEST_STEP = 0.08;
+
+/** Blocks whose top is in the last 15% of the first screen, or below it. */
+function waitingBlocks(): HTMLElement[] {
+  const line = window.innerHeight * 0.85;
+  const waiting: HTMLElement[] = [];
+  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((block) => {
+    if (block.getBoundingClientRect().top > line) waiting.push(block);
+  });
+  return waiting;
+}
+
+/** Hides the waiting blocks and arms each one. Returns the way to disarm those that have not played. */
 export async function initReveals(): Promise<() => void> {
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
-  const fold = window.innerHeight * 0.85;
-  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter((el) => el.getBoundingClientRect().top > fold);
-  const triggers = els.map((el) => {
-    const kind = el.dataset['reveal'] || 'rise';
-    const stagger = Number(el.dataset['revealStagger'] ?? 0);
-    const targets = stagger && el.children.length ? Array.from(el.children) : [el];
-    const y = kind === 'fade' ? 0 : 30;
-    el.dataset['revealed'] = 'true';
-    gsap.set(targets, { opacity: 0, y, filter: kind === 'fade' ? 'none' : 'blur(6px)' });
-    return ScrollTrigger.create({
-      trigger: el,
-      start: 'top bottom-=40',
-      once: true,
-      onEnter: () =>
-        gsap.to(targets, {
-          opacity: 1,
-          y: 0,
-          filter: 'blur(0px)',
-          duration: 0.9,
-          ease: 'expo.out',
-          stagger: stagger ? { each: Math.min(stagger, 0.08), amount: undefined } : 0,
-          clearProps: 'transform,filter',
-        }),
-    });
+
+  const armed = waitingBlocks().map((block) => {
+    const step = Number(block.dataset['revealStagger'] ?? 0);
+    const parts = step && block.childElementCount ? [...block.children] : [block];
+    gsap.set(parts, block.dataset['reveal'] === 'fade' ? FROM.fade : FROM.rise);
+    block.dataset['revealed'] = 'true';
+    const play = () => void gsap.to(parts, { ...TO, stagger: Math.min(step, LONGEST_STEP) });
+    return ScrollTrigger.create({ trigger: block, start: 'top bottom-=40', once: true, onEnter: play });
   });
   ScrollTrigger.refresh();
-  return () => triggers.forEach((t) => t.kill());
+  return () => {
+    for (const trigger of armed) trigger.kill();
+  };
 }

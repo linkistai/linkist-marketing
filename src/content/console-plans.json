@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "publishedAt": "2026-12-10T08:39:29.626Z",
+  "publishedAt": "2026-12-21T10:51:05.195Z",
   "plans": [
     {
       "key": "essential",
@@ -480,13 +480,19 @@
           "per": null
         },
         "pro": {
-          "type": "unlimited"
+          "type": "limit",
+          "value": 5,
+          "per": null
         },
         "team": {
-          "type": "unlimited"
+          "type": "limit",
+          "value": 5,
+          "per": null
         },
         "enterprise": {
-          "type": "unlimited"
+          "type": "limit",
+          "value": 5,
+          "per": null
         }
       }
     },
@@ -645,8 +651,8 @@
     {
       "key": "p50",
       "order": 3,
-      "credits": 60000,
-      "actions": 6000,
+      "credits": 65000,
+      "actions": 6500,
       "recommended": false,
       "price": {
         "USD": 50,

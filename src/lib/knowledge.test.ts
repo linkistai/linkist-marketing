@@ -56,6 +56,9 @@ describe('site assistant', () => {
   it('finds the plan that has ICP matching', () => {
     expect(search('Which plan has ICP Matching?')[0]!.entry.id).toBe('which-plan-has-icp-matching');
   });
+  it('takes a word that also means something to JavaScript', () => {
+    for (const word of ['constructor', 'toString', '__proto__']) expect(search(word)).toEqual([]);
+  });
   it('refuses empty and off-topic questions', () => {
     expect(search('What is the weather in Dubai tomorrow?')).toEqual([]);
     expect(search('')).toEqual([]);

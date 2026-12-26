@@ -1,90 +1,57 @@
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { cx } from '@/lib/cx';
 import { G } from '@/lib/glossary';
-import { cta } from '@/content/journeys';
+import { SiteLink } from './SiteLink';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
-type Size = 'sm' | 'md' | 'lg';
+interface Look {
+  readonly variant?: 'primary' | 'secondary' | 'ghost';
+  readonly size?: 'sm' | 'md' | 'lg';
+  readonly className?: string;
+}
 
-export function Button({
-  href,
-  variant = 'primary',
-  size = 'md',
-  children,
-  className = '',
-  onClick,
-  type = 'button',
-  external,
-}: {
-  href?: string;
-  variant?: Variant;
-  size?: Size;
-  children: ReactNode;
-  className?: string;
-  onClick?: () => void;
-  type?: 'button' | 'submit';
-  external?: boolean;
-}) {
-  const cls = `btn btn--${variant} ${size !== 'md' ? `btn--${size}` : ''} ${className}`;
-  if (href && (href.startsWith('http') || external)) {
-    // A forward journey link also carries the tag manager's click class and its placement tag (D75).
-    return (
-      <a href={href} {...cta(href, cls)}>
-        {children}
-      </a>
-    );
-  }
-  if (href) {
-    return (
-      <Link href={href} className={cls}>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <button type={type} className={cls} onClick={onClick}>
+/** What a button does: go to an address, or run something on this page. */
+type Act = { readonly href: string; readonly onClick?: never } | { readonly href?: never; readonly onClick?: () => void };
+
+export function Button({ variant = 'primary', size = 'md', className, href, onClick, children }: Look & Act & { readonly children: ReactNode }) {
+  const look = cx('btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, className);
+  return href === undefined ? (
+    <button type="button" className={look} onClick={onClick}>
       {children}
     </button>
+  ) : (
+    <SiteLink href={href} className={look}>
+      {children}
+    </SiteLink>
   );
 }
 
 /**
- * The one primary conversion: Start Now (Start free until 29 September 2026). Every placement passes
- * its own tracked journey link from src/content/journeys.ts (D69), so each button counts on its own.
+ * A call to action with its usual words and look. Every placement passes its own tracked link from
+ * src/content/journeys.ts, so each button is counted by itself (D69).
  */
-export function StartFree({ href, size = 'lg', variant = 'primary', className = '', label }: { href: string; size?: Size; variant?: Variant; className?: string; label?: string }) {
-  return (
-    <Button href={href} size={size} variant={variant} className={className}>
-      {label ?? G.ctaPrimary}
-    </Button>
-  );
-}
+const callToAction = (words: string, usual: Look = {}) =>
+  function CallToAction({ href, label = words, ...look }: Look & { readonly href: string; readonly label?: string }) {
+    return (
+      <Button href={href} {...usual} {...look}>
+        {label}
+      </Button>
+    );
+  };
 
-/** "Get the App": the Individual journey, with the placement's own tag (D69). */
-export function GetApp({ href, size = 'md', variant = 'primary', className = '' }: { href: string; size?: Size; variant?: Variant; className?: string }) {
-  return (
-    <Button href={href} size={size} variant={variant} className={className}>
-      {G.ctaApp}
-    </Button>
-  );
-}
+/** The main one, "Start Now" ("Start free" until 29 September 2026). */
+export const StartFree = callToAction(G.ctaPrimary, { size: 'lg' });
+/** To the app. */
+export const GetApp = callToAction(G.ctaApp);
+/** To the NFC card store. */
+export const GetCard = callToAction(G.ctaNfc, { variant: 'secondary' });
 
-/** "Get NFC Card": the NFC card store journey, with the placement's own tag (D69); the hero says "Get Linkist NFC" (D50). */
-export function GetCard({ href, size = 'md', variant = 'secondary', className = '', label }: { href: string; size?: Size; variant?: Variant; className?: string; label?: string }) {
+/** A quieter way on: words and an arrow, such as "Compare PRM plans". */
+export function TextLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
-    <Button href={href} size={size} variant={variant} className={className}>
-      {label ?? G.ctaNfc}
-    </Button>
-  );
-}
-
-/** Secondary text link with an arrow: "Explore Linkist", "Compare PRM plans". */
-export function TextLink({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
-  return (
-    <Link href={href} className={`link ${className}`}>
+    <SiteLink href={href} className={cx('link', className)}>
       {children}
       <ArrowRight size={16} aria-hidden="true" />
-    </Link>
+    </SiteLink>
   );
 }

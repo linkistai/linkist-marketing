@@ -6,12 +6,11 @@
  *   pnpm import:legal
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import type { BrowserContext } from '@playwright/test';
+import { withBrowser, withWindow } from './lib/browser';
+import { inProject, run } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const EXTRACT = readFileSync(join(root, 'scripts/lib/legal-extract.js'), 'utf8');
+const EXTRACT = readFileSync(inProject('scripts/lib/legal-extract.js'), 'utf8');
 const today = new Date().toISOString().slice(0, 10);
 
 const DOCS = [
@@ -38,12 +37,10 @@ function tidy(md: string): { body: string; version: string; effective: string } 
   return { body, version, effective };
 }
 
-async function main() {
-  const outDir = join(root, 'content/legal');
+async function importDocuments(context: BrowserContext) {
+  const outDir = inProject('content/legal');
   mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
-  const page = await ctx.newPage();
+  const page = await context.newPage();
   for (const doc of DOCS) {
     process.stdout.write(`  ${doc.slug} ... `);
     await page.goto(doc.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
@@ -53,13 +50,9 @@ async function main() {
     const { body, version, effective } = tidy(md);
     if (body.split(/\s+/).length < 500) throw new Error(`${doc.slug}: only ${body.split(/\s+/).length} words extracted`);
     const front = { slug: doc.slug, title: doc.title, summary: doc.summary, status: 'published', version, effective, updated: effective, source: doc.url, imported: today };
-    writeFileSync(join(outDir, `${doc.slug}.md`), `---json\n${JSON.stringify(front, null, 2)}\n---\n\n${body}\n`);
+    writeFileSync(`${outDir}/${doc.slug}.md`, `---json\n${JSON.stringify(front, null, 2)}\n---\n\n${body}\n`);
     console.log(`ok (version ${version || '?'}, effective ${effective || '?'}, ${body.split(/\s+/).length} words)`);
   }
-  await browser.close();
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() => withBrowser((browser) => withWindow(browser, { viewport: { width: 1280, height: 900 }, locale: 'en-GB' }, importDocuments)));

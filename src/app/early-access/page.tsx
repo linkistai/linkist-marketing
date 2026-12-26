@@ -125,7 +125,7 @@ export default function EarlyAccessPage() {
         <HeroLines />
         <div className="container ea-hero__grid">
           <div>
-            <p className="eyebrow eyebrow--accent">Built in the UAE · Celebrating the UAE’s 55th National Day</p>
+            <p className="eyebrow">Built in the UAE · Celebrating the UAE’s 55th National Day</p>
             <h1 className="ea-h1 mt-5">
               One year of Linkist Pro on us <span className="em-coral">for UAE-based professionals.</span>
             </h1>

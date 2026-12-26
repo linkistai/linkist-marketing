@@ -32,7 +32,7 @@ export function CompareTable({ plans }: { plans: PlansData }) {
   };
   return (
     <div>
-      <div className="table-wrap compare" tabIndex={0} role="region" aria-label="Plan comparison table, scrolls sideways on small screens">
+      <div className="table-wrap compare" tabIndex={0} role="region" aria-label="The plans compared, feature by feature. Scroll sideways to see all of them.">
         <table className={`table ${cols.length > 3 ? 'min-w-[860px]' : 'min-w-[640px]'}`}>
           <thead>
             <tr>

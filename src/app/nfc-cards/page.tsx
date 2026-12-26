@@ -75,7 +75,8 @@ export default function NfcCardsPage() {
         }
       />
 
-      <section className="section section--charcoal">
+      {/* Clipped at the screen's edge: the card leaves to the right, and a phone would zoom the whole page out to make room. */}
+      <section className="section section--charcoal overflow-x-clip">
         <div className="container">
           <SectionHead eyebrow="What a tap does" title={<>One tap replaces the <span className="em-coral">whole ritual</span>.</>} lede="No typing, no paper." center />
           <div className="mt-[clamp(40px,5vw,64px)] grid items-center gap-[clamp(32px,5vw,72px)] [grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))]">

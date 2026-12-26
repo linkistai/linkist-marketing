@@ -92,26 +92,29 @@ export function CompareSlider() {
 
   return (
     <div className="xp">
-      {/* The same comparison as a table, for screen readers; the panels below are a picture of it. */}
-      <table className="sr-only">
-        <caption>Linkist, before and after</caption>
-        <thead>
-          <tr>
-            <th scope="col">Area</th>
-            <th scope="col">{EXPERIENCE.without}</th>
-            <th scope="col">{EXPERIENCE.with}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {EXPERIENCE_ROWS.map((r) => (
-            <tr key={r.label}>
-              <th scope="row">{r.label}</th>
-              <td>{r.without}</td>
-              <td>{r.with}</td>
+      {/* The same comparison as a table, for screen readers; the panels below are a picture of it. The box around it is
+          what hides it: a table cannot be made narrower than its words, and it used to push the page wider than a phone. */}
+      <div className="sr-only">
+        <table>
+          <caption>Linkist, before and after</caption>
+          <thead>
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">{EXPERIENCE.without}</th>
+              <th scope="col">{EXPERIENCE.with}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {EXPERIENCE_ROWS.map((r) => (
+              <tr key={r.label}>
+                <th scope="row">{r.label}</th>
+                <td>{r.without}</td>
+                <td>{r.with}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div ref={box} className={`xp-frame${glide ? ' xp-frame--glide' : ''}`} style={{ '--xp-pos': `${pos}%` } as CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <div aria-hidden="true">

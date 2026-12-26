@@ -52,27 +52,11 @@ export const absoluteAsset = (path: string): string => (path.startsWith('http') 
  * domain: every page then carries noindex and robots.txt disallows everything (D27).
  */
 export const NOINDEX_SITE = /^(1|true|yes)$/i.test((process.env['NEXT_PUBLIC_NOINDEX'] ?? '').trim());
-/** Dark ships by default (brief, Design system). Light is the backup theme. */
-export const THEME: 'dark' | 'light' = process.env['NEXT_PUBLIC_THEME'] === 'light' ? 'light' : 'dark';
 export const SITE_NAME = 'Linkist';
 export const TAGLINE = 'Capture Contacts. Remember Context. Act at the right time.';
 export const DEFAULT_DESCRIPTION =
   'Linkist is a Personal Relationship Manager: it captures the people you meet, remembers the context, and tells you what to do next. Pair it with an NFC business card or use it on its own. Start free, no card required.';
 export const COMPANY = 'RatioX Labs DWC-LLC';
-export const SUPPORT_EMAIL = envString(process.env['NEXT_PUBLIC_SUPPORT_EMAIL']);
-export const PRIVACY_EMAIL = envString(process.env['NEXT_PUBLIC_PRIVACY_EMAIL']);
-/** The company's current legal documents live on linkist.ai until the site's legal hub ships. */
-export const EXTERNAL_PRIVACY_URL = 'https://linkist.ai/privacy';
-export const EXTERNAL_TERMS_URL = 'https://linkist.ai/terms';
-
-export interface PageMetaOptions {
-  readonly type?: 'website' | 'article';
-  readonly image?: string;
-  readonly noindex?: boolean;
-  readonly publishedTime?: string;
-  readonly modifiedTime?: string;
-  readonly locale?: string;
-}
 
 /**
  * Search results show about 160 characters of a description. Longer ones are cut at the last
@@ -88,28 +72,39 @@ export function clampDescription(text: string, max = 160): string {
   return head.slice(0, space > 0 ? space : max).replace(/[,;:]$/, '') + '.';
 }
 
-/** Every page calls this once. Title, description, canonical, Open Graph, Twitter. */
-export function pageMeta(title: string, longDescription: string, path: string, opts: PageMetaOptions = {}): Metadata {
-  const description = clampDescription(longDescription);
-  const url = `${SITE_URL}${path === '/' ? '' : path}`;
-  const image = absoluteAsset(opts.image ?? '/og/default.png');
-  const fullTitle = path === '/' ? `${SITE_NAME}: ${title}` : `${title} | ${SITE_NAME}`;
+/** What the site says about itself on a page that says nothing of its own. */
+export const SITE_META: Metadata = {
+  title: { template: `%s | ${SITE_NAME}`, default: `${SITE_NAME}: ${TAGLINE}` },
+  description: DEFAULT_DESCRIPTION,
+  icons: { apple: '/apple-icon.png', icon: '/icon.png' },
+  metadataBase: new URL(SITE_URL),
+};
+
+/** What a page can add about itself. */
+interface PageFacts {
+  /** The picture for shared links, 1200 by 630 pixels (scripts/og.ts makes them). */
+  readonly image?: string;
+  /** Keeps the page out of search results. */
+  readonly noindex?: boolean;
+  /** Set for an article: the day it came out. */
+  readonly published?: string;
+}
+
+/** The title, description and address of a page, for search engines and for links people share. Every page has one. */
+export function pageMeta(title: string, about: string, path: string, { image = '/og/default.png', noindex = false, published }: PageFacts = {}): Metadata {
+  const home = path === '/';
+  const url = home ? SITE_URL : SITE_URL + path;
+  const words = { title: home ? `${SITE_NAME}: ${title}` : `${title} | ${SITE_NAME}`, description: clampDescription(about) };
+  const picture = { url: absoluteAsset(image), alt: title, width: 1200, height: 630 };
+  const page = { ...words, url, siteName: SITE_NAME, locale: 'en_GB', images: [picture] };
+  const listed = !noindex && !NOINDEX_SITE;
   return {
-    title: { absolute: fullTitle },
-    description,
     metadataBase: new URL(SITE_URL),
+    title: { absolute: words.title },
+    description: words.description,
     alternates: { canonical: url },
-    robots: opts.noindex || NOINDEX_SITE ? { index: false, follow: !opts.noindex } : { index: true, follow: true },
-    openGraph: {
-      type: opts.type ?? 'website',
-      siteName: SITE_NAME,
-      title: fullTitle,
-      description,
-      url,
-      locale: opts.locale ?? 'en_GB',
-      images: [{ url: image, width: 1200, height: 630, alt: title }],
-      ...(opts.type === 'article' ? { publishedTime: opts.publishedTime, modifiedTime: opts.modifiedTime } : {}),
-    },
-    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [image] },
+    robots: { index: listed, follow: !noindex },
+    openGraph: published ? { ...page, type: 'article', publishedTime: published, modifiedTime: published } : { ...page, type: 'website' },
+    twitter: { ...words, card: 'summary_large_image', images: [picture.url] },
   };
 }

@@ -9,15 +9,15 @@ import { pageMeta } from '@/lib/site';
 
 export const metadata: Metadata = pageMeta(
   'Ask the assistant',
-  'An automated assistant that answers from the help centre and the product facts: plans, NFC cards, ICP Matching, sign-in and teams. It says when it does not know and hands you to Start Now.',
+  'Ask about plans, NFC cards, ICP Matching, signing in or teams, and get the answer from the Linkist help centre. The assistant is automated and says so when it has no answer.',
   '/chat',
   { image: '/og/chat.png' },
 );
 
 const HOW = [
   ['It reads the help centre', `Every answer comes from the ${HELP.length} help entries and a short sheet of product facts. Nothing else, and never your data.`],
-  ['It says when it does not know', 'A question outside those entries gets a plain "I do not know" and a pointer to support@linkist.ai, not a guess.'],
-  ['Nothing you type is stored', 'Questions are matched in your browser. When a model is configured, your question and the matching entries are sent to it to phrase the answer, and nothing is kept.'],
+  ['It tells you when it has no answer', 'When those entries do not cover your question, it says so and points you to support@linkist.ai.'],
+  ['It keeps nothing', 'Questions are matched in your browser. When a model is configured, your question and the matching entries are sent to it to phrase the answer, and nothing is kept.'],
 ] as const;
 
 /** The full-page assistant (brief 4, checkpoint 5): the same brain as the floating widget on every page. */
@@ -29,12 +29,12 @@ export default function ChatPage() {
         eyebrow="Ask the assistant"
         title={
           <>
-            Ask anything the <span className="em-coral">help centre</span> knows.
+            Your question, answered from the <span className="em-coral">help centre</span>.
           </>
         }
-        lede="Automated. It answers from the help centre and hands you to Start Now."
+        lede="An automated assistant. When you are ready, it also shows you where to start."
       />
-      <Section tight className="!pt-0">
+      <Section className="!pt-0">
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Assistant />
           <aside className="flex flex-col gap-4">

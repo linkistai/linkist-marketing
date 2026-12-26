@@ -18,16 +18,14 @@
  *   .blog-cta-block                 -> dropped (the site adds its own closing band)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import type { BrowserContext } from '@playwright/test';
+import { withBrowser, withWindow } from './lib/browser';
+import { inProject, run, typedNames } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = 'https://www.linkist.ai';
-const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const today = new Date().toISOString().slice(0, 10);
 /** The in-page extractor, kept as plain JavaScript (see the note in that file). */
-const EXTRACT = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'lib/blog-extract.js'), 'utf8');
+const EXTRACT = readFileSync(inProject('scripts/lib/blog-extract.js'), 'utf8');
 
 export interface ImportedPost {
   readonly slug: string;
@@ -173,16 +171,13 @@ interface Extract {
   faqs: { q: string; a: string }[];
 }
 
-
-async function main() {
-  const outDir = join(root, 'content/blog');
+async function importPosts(context: BrowserContext) {
+  const outDir = inProject('content/blog');
   mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
-  const page = await ctx.newPage();
+  const page = await context.newPage();
   const done: string[] = [];
   for (const post of POSTS) {
-    if (only.length && !only.includes(post.slug)) continue;
+    if (typedNames.length && !typedNames.includes(post.slug)) continue;
     const url = `${SOURCE}/blogs/${post.slug}`;
     process.stdout.write(`  ${post.slug} ... `);
     // Tag managers keep the old site's network busy, so wait for the article, not for idle.
@@ -192,14 +187,14 @@ async function main() {
     const got = await page.evaluate<Extract | null>(EXTRACT);
     if (!got) throw new Error(`no article body at ${url}`);
 
-    const dir = join(root, 'public/blog', post.slug);
+    const dir = inProject('public/blog', post.slug);
     mkdirSync(dir, { recursive: true });
-    const cover = join(dir, 'cover.jpg');
+    const cover = `${dir}/cover.jpg`;
     if (!existsSync(cover)) await download(unsplash(post.image, 1600, 900), cover);
     let md = got.md;
     for (let i = 0; i < got.figures.length; i += 1) {
       const f = got.figures[i]!;
-      const file = join(dir, `figure-${i + 1}.jpg`);
+      const file = `${dir}/figure-${i + 1}.jpg`;
       if (!existsSync(file)) await download(f.src.includes('images.unsplash.com') ? unsplash(f.src, 1400, 700) : f.src, file);
       md = md.replace(`__FIG_${i}__`, `/blog/${post.slug}/figure-${i + 1}.jpg`);
     }
@@ -214,15 +209,11 @@ async function main() {
       imported: today,
       faq: got.faqs,
     };
-    writeFileSync(join(outDir, `${post.slug}.md`), `---json\n${JSON.stringify(front, null, 2)}\n---\n\n${md}`);
+    writeFileSync(`${outDir}/${post.slug}.md`, `---json\n${JSON.stringify(front, null, 2)}\n---\n\n${md}`);
     done.push(post.slug);
     console.log(`ok (${md.split(/\s+/).length} words, ${got.figures.length} figures, ${got.faqs.length} FAQs)`);
   }
-  await browser.close();
   console.log(`\n${done.length} post(s) written to content/blog. Review each file; the bodies are verbatim.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() => withBrowser((browser) => withWindow(browser, { viewport: { width: 1280, height: 900 }, locale: 'en-GB' }, importPosts)));

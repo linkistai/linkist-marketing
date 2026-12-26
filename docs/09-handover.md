@@ -53,7 +53,6 @@ Not set, so each feature is off and fails honestly:
 | `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_PRIVACY_EMAIL`, `NEXT_PUBLIC_PARTNERSHIPS_EMAIL`, `NEXT_PUBLIC_SECURITY_EMAIL` | Addresses on the contact page and in the 503 message | Support and privacy fall back to the published addresses; partnerships and security say the address is published at launch |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Claude phrasing for the assistant, with server-side retrieval | The assistant answers from the help corpus alone, labelled automated |
 | `NEXT_PUBLIC_GET_APP_URL` | Override for the sign-in address: Sign in (footer and page not found) and the `/sign-in` redirect | `NEXT_PUBLIC_APP_URL` plus `/UnifiedAuth` |
-| `NEXT_PUBLIC_THEME` | `light` previews the backup theme | Dark ships |
 | `CAPTURE_BASE_URL` | Where `pnpm capture` signs in | Defaults to the app |
 
 `.env.example` documents all of them. Keys and addresses are C12.

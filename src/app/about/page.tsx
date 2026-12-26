@@ -64,7 +64,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section tone="lifted" id="founders">
+      <Section tone="charcoal" id="founders">
         <SectionHead
           eyebrow="Founders"
           title={

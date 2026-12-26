@@ -11,17 +11,14 @@
  *   pnpm seo /pricing     one route
  */
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import type { BrowserContext } from '@playwright/test';
 import sharp from 'sharp';
 import { ROUTES } from '../src/app/sitemap';
 import { getLegal } from '../src/lib/legal';
+import { routesOr, SITE, withBrowser, withWindow } from './lib/browser';
+import { inProject, run } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const base = (process.env['REVIEW_BASE_URL'] ?? 'http://localhost:3200').replace(/\/$/, '');
-const FACTS = readFileSync(join(root, 'scripts/lib/seo-facts.js'), 'utf8');
-const only = process.argv.slice(2).filter((a) => a.startsWith('/'));
+const FACTS = readFileSync(inProject('scripts/lib/seo-facts.js'), 'utf8');
 
 const drafts = getLegal()
   .filter((d) => d.status === 'draft')
@@ -43,11 +40,9 @@ interface PageFacts {
   text: string;
 }
 
-async function main() {
-  const routes = only.length ? only : [...ROUTES, ...drafts, '/system'];
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const page = await ctx.newPage();
+async function audit(context: BrowserContext): Promise<number> {
+  const routes = routesOr([...ROUTES, ...drafts, '/system']);
+  const page = await context.newPage();
   const problems: string[] = [];
   const warnings: string[] = [];
   const titles = new Map<string, string>();
@@ -62,7 +57,7 @@ async function main() {
       const res = await fetch(url, { redirect: 'manual' });
       const location = res.headers.get('location') ?? '';
       if (res.status >= 300 && res.status < 400 && location) {
-        code = /^https?:\/\//.test(location) && !location.startsWith(base) ? 200 : await status(new URL(location, base).toString());
+        code = /^https?:\/\//.test(location) && !location.startsWith(SITE) ? 200 : await status(new URL(location, SITE).toString());
       } else code = res.status;
     } catch {
       code = 0;
@@ -72,7 +67,7 @@ async function main() {
   };
 
   for (const route of routes) {
-    const res = await page.goto(base + route, { waitUntil: 'networkidle' });
+    const res = await page.goto(SITE + route, { waitUntil: 'networkidle' });
     // Evaluated as a string: functions from tsx-compiled files carry a __name helper the page lacks.
     const facts = await page.evaluate<Omit<PageFacts, 'status'>>(FACTS);
     const f: PageFacts = { status: res?.status() ?? 0, ...facts };
@@ -112,7 +107,7 @@ async function main() {
     // The Open Graph image must resolve and be 1200 x 630 wherever it is hosted.
     const ogImage = f.og['og:image'] ?? '';
     if (ogImage) {
-      const local = ogImage.replace(/^https?:\/\/[^/]+/, base);
+      const local = ogImage.replace(/^https?:\/\/[^/]+/, SITE);
       try {
         const r = await fetch(local);
         if (!r.ok) p(`og:image ${r.status} at ${local}`);
@@ -128,31 +123,27 @@ async function main() {
     // Internal links and images.
     const internal = new Set<string>();
     for (const href of [...f.links, ...f.images]) {
-      if (!href.startsWith(base)) continue;
+      if (!href.startsWith(SITE)) continue;
       const clean = href.split('#')[0]!;
       if (/\/api\//.test(clean)) continue;
       internal.add(clean);
     }
     for (const url of internal) {
       const code = await status(url);
-      if (code !== 200) p(`${url.replace(base, '')} answers ${code}`);
+      if (code !== 200) p(`${url.replace(SITE, '')} answers ${code}`);
     }
   }
 
   // The 404 probe: a missing page must answer 404 with a title.
-  const probe = await page.goto(`${base}/this-page-does-not-exist`, { waitUntil: 'networkidle' });
+  const probe = await page.goto(`${SITE}/this-page-does-not-exist`, { waitUntil: 'networkidle' });
   if (probe?.status() !== 404) problems.push(`/this-page-does-not-exist: status ${probe?.status()}`);
   const probeTitle = await page.title();
   if (!probeTitle) problems.push('/this-page-does-not-exist: no title');
 
-  await browser.close();
   for (const wmsg of warnings) console.log(`warn ${wmsg}`);
   for (const pmsg of problems) console.log(`FAIL ${pmsg}`);
   console.log(`seo: ${routes.length + 1} routes, ${checked.size} links checked, ${warnings.length} warning(s), ${problems.length} problem(s)`);
-  process.exit(problems.length ? 1 : 0);
+  return problems.length;
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() => withBrowser((browser) => withWindow(browser, { viewport: { width: 1280, height: 900 } }, audit)));

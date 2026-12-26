@@ -9,11 +9,10 @@
  *   pnpm legal:docx <file.docx> <slug>      e.g. pnpm legal:docx ../legal/Linkist_Terms_of_Service_v1.2.docx terms
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
+import { inProject, typed } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const META: Record<string, { title: string; summary: string }> = {
   terms: { title: 'Terms and Privacy', summary: 'One document for the Essential, Enhanced, Pro and Teams plans: the short version, key words, Part 1 the terms of use, Part 2 privacy. It replaces all earlier Linkist terms of service and privacy policies.' },
   privacy: { title: 'Privacy', summary: 'Part 2 of the Linkist Terms and Privacy on its own: what personal data Linkist collects, why, your choices, who it is shared with, how long it is kept, and your rights.' },
@@ -196,12 +195,12 @@ function convert(docx: Buffer): { body: string; version: string; effective: stri
 }
 
 function main() {
-  const [file, slug] = process.argv.slice(2);
+  const [file, slug] = typed;
   if (!file || !slug || !META[slug]) throw new Error('usage: pnpm legal:docx <file.docx> <terms|privacy>');
   const { body, version, effective } = convert(readFileSync(file));
   const today = new Date().toISOString().slice(0, 10);
   const front = { slug, ...META[slug], status: 'published', version, effective, updated: effective, supplied: `${basename(file)}, from RatioX Labs, ${today}`, imported: today };
-  const outPath = join(root, 'content/legal', `${slug}.md`);
+  const outPath = inProject('content/legal', `${slug}.md`);
   writeFileSync(outPath, `---json\n${JSON.stringify(front, null, 2)}\n---\n\n${body}\n`);
   console.log(`  ${slug}: version ${version}, effective ${effective}, ${body.split(/\s+/).length} words -> ${outPath}`);
 }

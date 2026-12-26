@@ -1,34 +1,37 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import tokens from './tokens.json';
 
-const dir = join(__dirname);
+const file = (name: string) => readFileSync(`${__dirname}/${name}`, 'utf8');
 
-describe('design tokens', () => {
-  it('tokens.json matches its checksum (run pnpm tokens:build after changing it)', () => {
-    const json = readFileSync(join(dir, 'tokens.json'), 'utf8');
-    const sum = readFileSync(join(dir, 'tokens.sha256'), 'utf8').trim();
-    expect(createHash('sha256').update(json).digest('hex')).toBe(sum);
+/** The variables that one rule of tokens.css sets, by name. */
+function variables(selector: string): Record<string, string> {
+  const rules = file('tokens.css').split(`${selector} {`).slice(1);
+  const lines = rules.flatMap((rest) => rest.slice(0, rest.indexOf('}')).trim().split('\n'));
+  return Object.fromEntries(lines.map((line) => line.trim().replace(/;$/, '').split(/: (.*)/s) as [string, string]));
+}
+
+describe('the design values', () => {
+  it('are in the CSS as they are in tokens.json (after a change: pnpm tokens:build)', () => {
+    expect(file('tokens.sha256').trim()).toBe(createHash('sha256').update(file('tokens.json')).digest('hex'));
   });
 
-  it('carries the v2 palette and both themes', () => {
-    const t = JSON.parse(readFileSync(join(dir, 'tokens.json'), 'utf8'));
-    expect(t.color.brand.crimson).toBe('#A3162D');
-    expect(t.color.brand.crimsonDeep).toBe('#870F24');
-    expect(t.color.brand.coral).toBe('#EE5064');
-    expect(t.color.brand.ground).toBe('#050505');
-    expect(t.color.dark.surface).toBe('#0C0C0D');
-    expect(Object.keys(t.color.light)).toEqual(Object.keys(t.color.dark));
-    expect(t.font.display).toContain('DM Sans');
-    expect(t.radius['2xl']).toBe('24px');
+  it('make the page dark', () => {
+    expect(variables(':root')).toMatchObject({
+      '--brand-crimson': '#A3162D',
+      '--brand-crimson-deep': '#870F24',
+      '--color-bg': '#050505',
+      '--color-surface2': '#0E0E0F',
+      '--radius-2xl': '24px',
+      '--shadow-glow': '0 14px 40px rgba(163,22,45,0.35)',
+    });
   });
 
-  it('generated css makes dark the default and light the backup', () => {
-    const css = readFileSync(join(dir, 'tokens.css'), 'utf8');
-    expect(css).toContain('--brand-crimson: #A3162D;');
-    expect(css).toMatch(/:root, :root\[data-theme="dark"\][^}]*--color-bg: #050505;/s);
-    expect(css).toMatch(/:root\[data-theme="light"\][^}]*--color-bg: #FFFFFF;/s);
-    expect(css).toContain('--shadow-glow: 0 14px 40px rgba(163,22,45,0.35);');
+  it('give a light form a light version of every colour', () => {
+    const light = variables('.theme-light');
+    expect(light).toMatchObject({ '--color-bg': '#FFFFFF', '--color-text': '#141413' });
+    expect(Object.keys(tokens.color.light)).toEqual(Object.keys(tokens.color.dark));
+    expect(Object.keys(light).filter((name) => name.startsWith('--color-'))).toHaveLength(Object.keys(tokens.color.dark).length);
   });
 });

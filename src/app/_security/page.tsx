@@ -37,7 +37,7 @@ export default function SecurityPage() {
         eyebrow="Security and trust"
         title={
           <>
-            Written for a <span className="em-coral">sceptical reader</span>.
+            Check every line <span className="em-coral">for yourself</span>.
           </>
         }
         lede="Where your data lives, who sees it, how it is protected, your rights, and what is not published yet. Every line is sourced."
@@ -63,7 +63,7 @@ export default function SecurityPage() {
         <SectionHead eyebrow={`${CONTROLS.length} controls`} title={<>What protects your data, and where it is <span className="em-coral">written</span>.</>} lede="The measures the document names, plus the sign-in screen. T is Part 1, P is Part 2." center />
         <ol className="mt-12 grid gap-4 md:grid-cols-2" data-reveal="rise" data-reveal-stagger="0.05">
           {CONTROLS.map((c, i) => (
-            <li key={c.title} className="card sweep sweep--neutral lift p-6">
+            <li key={c.title} className="card lift p-6">
               <div className="flex items-center gap-3">
                 <span className="inline-grid h-8 w-8 flex-none place-items-center rounded-full bg-crimson font-body text-sm font-semibold text-white">{i + 1}</span>
                 <h2 className="display-3 text-[20px]">{c.title}</h2>
@@ -108,9 +108,9 @@ export default function SecurityPage() {
         </div>
       </Section>
 
-      <Section tone="lifted" id="retention">
+      <Section tone="charcoal" id="retention">
         <SectionHead eyebrow="How long" title={<>Retention, in <span className="em-coral">one table</span>.</>} lede="Payments and invoices stay as long as tax law requires." center />
-        <div className="table-wrap mx-auto mt-10 max-w-3xl" tabIndex={0} role="region" aria-label="Retention table, scrolls sideways on small screens">
+        <div className="table-wrap mx-auto mt-10 max-w-3xl" tabIndex={0} role="region" aria-label="How long each kind of data is kept. Scroll sideways to see all of it.">
           <table className="table w-full text-sm">
             <thead>
               <tr>
@@ -176,7 +176,7 @@ export default function SecurityPage() {
         </div>
       </Section>
 
-      <Section tone="lifted" id="this-website">
+      <Section tone="charcoal" id="this-website">
         <SectionHead eyebrow="This website" title={<>What belongs to <span className="em-coral">this site</span>, not the app.</>} lede="The five controls that belong to this marketing site." center />
         <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-5" data-reveal="rise" data-reveal-stagger="0.05">
           {SITE_CONTROLS.map((c) => (

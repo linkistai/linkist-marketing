@@ -1,66 +1,60 @@
 'use client';
 
-import { useCallback, useId, useState, type FormEvent } from 'react';
-import { Turnstile } from './Turnstile';
+import { useId, useState } from 'react';
+import { cx } from '@/lib/cx';
+import { HumanCheck } from './HumanCheck';
+import { PostForm } from './PostForm';
+import { useSend } from './useSend';
 
-/**
- * One-field email sign-up, used for the community band (posting to /api/community) and the blog's
- * subscribe band (posting to /api/subscribe). Renders the Turnstile widget when the site key is set and resets it
- * after any failure. Honest failure when the route is unconfigured (503 becomes a plain message).
- */
-export function Newsletter({ endpoint = '/api/subscribe', label = 'Product notes by email', button = 'Subscribe', placeholder = 'you@example.com', note = 'Occasional, no tracking, unsubscribe any time.', large }: { endpoint?: string; label?: string; button?: string; placeholder?: string; note?: string; large?: boolean }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
-  const [msg, setMsg] = useState('');
-  const [token, setToken] = useState('');
-  const [resetSignal, setResetSignal] = useState(0);
-  const onToken = useCallback((t: string) => setToken(t), []);
-  // Unique per form: a page could carry two, and a shared id would tie both labels to one field.
-  const id = `${endpoint.replace(/[^a-z]/g, '')}-email-${useId().replace(/:/g, '')}`;
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    setState('busy');
-    try {
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(fd.entries()), turnstile: token }) });
-      const data = (await res.json()) as { ok?: boolean; error?: string; errors?: Record<string, string> };
-      if (res.ok && data.ok) setState('done');
-      else {
-        setState('error');
-        setMsg(data.error ?? data.errors?.['email'] ?? 'Could not sign you up.');
-        setResetSignal((n) => n + 1);
-      }
-    } catch {
-      setState('error');
-      setMsg('Could not reach the server.');
-      setResetSignal((n) => n + 1);
-    }
-  };
-  if (state === 'done')
+interface NewsletterProps {
+  /** Where the address goes: the blog's list, or /api/community for the community. */
+  readonly endpoint?: string;
+  readonly label?: string;
+  readonly button?: string;
+  readonly placeholder?: string;
+  /** The small line under the field. */
+  readonly note?: string;
+  /** The taller version for a band of its own, whose label only screen readers hear. */
+  readonly large?: boolean;
+}
+
+/** A sign-up with one field, the email address: for new articles, or for the community. */
+export function Newsletter({ endpoint = '/api/subscribe', label = 'Product notes by email', button = 'Subscribe', placeholder = 'you@example.com', note = 'Now and then, with no tracking. Unsubscribe whenever you like.', large = false }: NewsletterProps) {
+  const { send, sending, problem, check } = useSend(endpoint, 'That did not work. Please try again.');
+  const [joined, setJoined] = useState(false);
+  // A page can hold two of these, so each has an id of its own.
+  const field = useId();
+  if (joined)
     return (
-      <p className="text-sm font-medium" role="status" style={{ color: 'var(--brand-green)' }}>
-        Thanks. You are on the list.
+      <p role="status" className="text-sm font-medium text-[var(--brand-green)]">
+        Thank you. You are signed up.
       </p>
     );
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-2" noValidate>
-      <label htmlFor={id} className={large ? 'sr-only' : 'text-xs font-semibold uppercase tracking-[0.04em] text-muted'}>
+    <PostForm
+      className="flex flex-col gap-2"
+      onSend={async (fields) => {
+        const { ok } = await send(Object.fromEntries(fields));
+        setJoined(ok === true);
+      }}
+    >
+      <label htmlFor={field} className={large ? 'sr-only' : 'text-xs font-semibold uppercase tracking-[0.04em] text-muted'}>
         {label}
       </label>
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input id={id} name="email" type="email" required placeholder={placeholder} className={`min-w-0 flex-1 rounded-full border px-5 text-base text-text ${large ? 'min-h-[50px]' : 'min-h-[44px]'}`} style={{ background: 'var(--color-surface)', borderColor: 'var(--color-line-strong)' }} />
-        <button type="submit" className={`btn btn--primary ${large ? '' : 'btn--sm'}`} disabled={state === 'busy'}>
-          {state === 'busy' ? 'Sending' : button}
+        <input id={field} name="email" type="email" placeholder={placeholder} required className={cx('min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 text-base text-text', large ? 'min-h-[50px]' : 'min-h-[44px]')} />
+        <button type="submit" className={cx('btn btn--primary', !large && 'btn--sm')} disabled={sending}>
+          {sending ? 'Sending' : button}
         </button>
       </div>
-      <Turnstile onToken={onToken} theme="dark" resetSignal={resetSignal} />
-      {state === 'error' ? (
-        <p role="alert" className="text-xs" style={{ color: 'var(--color-accent-ink)' }}>
-          {msg}
+      <HumanCheck check={check} />
+      {problem ? (
+        <p role="alert" className="text-xs text-accent-ink">
+          {problem.fields['email'] ?? problem.text}
         </p>
       ) : (
         <p className="text-xs text-muted">{note}</p>
       )}
-    </form>
+    </PostForm>
   );
 }

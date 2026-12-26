@@ -15,26 +15,20 @@ import { BUNDLES, CARD_TIERS, MATERIALS, PLAN_COPY } from '@/content/plans';
 import { fillPlanText, planSentence } from '@/lib/console-plans';
 import { snapshotPlans } from '@/lib/console-snapshot';
 import { formatMoney } from '@/lib/glossary';
+import { questionId } from '@/lib/slug';
 
+/** An answer that was found, and how well it fits the question. */
 export interface KnowledgeHit {
-  readonly entry: HelpEntry;
   readonly score: number;
+  readonly entry: HelpEntry;
 }
-
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .slice(0, 60);
 
 /** Facts people ask about that the help centre does not phrase as a question. */
 const TRUTH: readonly HelpEntry[] = [
   { id: 'truth-what-is-linkist', category: 'Getting started', q: 'What is Linkist?', a: 'Linkist is a Personal Relationship Manager, a PRM. It captures the people you meet, remembers the context, and tells you what to do next. It pairs with an optional NFC business card that shares a live profile with one tap.', links: [{ label: 'How it works', href: '/how-it-works' }] },
   { id: 'truth-prm', category: 'Getting started', q: 'What is a Personal Relationship Manager?', a: 'A PRM organises relationships rather than deals: your contacts, meeting context, priorities and follow-ups live in one place, focused on who matters and what deserves action. Contact apps store people and CRMs manage deals. Linkist helps you manage relationships.' },
   { id: 'truth-card', category: 'NFC cards and shipping', q: 'Do I need an NFC card to use Linkist?', a: 'No. You can start with the free Essential plan on its own and add a card any time. Every NFC card includes PRM Essential.', links: [{ label: 'NFC cards', href: '/nfc-cards' }] },
-  { id: 'truth-contact', category: 'Getting started', q: 'How do I contact Linkist support?', a: 'Email support@linkist.ai. This assistant is automated, not a live agent.' },
+  { id: 'truth-contact', category: 'Getting started', q: 'How do I contact Linkist support?', a: 'Email support@linkist.ai. This assistant is automated, not a person.' },
   { id: 'truth-data-safe', category: 'Getting started', q: 'Is my data safe and secure?', a: 'Linkist protects data with encryption, access controls, secure login, activity logs and monitoring (P 14). It never sells personal data, and you can see, download, correct or delete yours at any time (P 12).', links: [{ label: 'Privacy Policy', href: '/legal/privacy' }] },
   { id: 'truth-compliance', category: 'Plans and billing', q: 'Is Linkist GDPR compliant or SOC 2 certified?', a: 'Not today, and this site does not claim either. GDPR and SOC 2 Type 2 compliance is planned for the whole product, every plan.', links: [{ label: 'Compare PRM plans', href: '/pricing#compare' }] },
   { id: 'truth-receiver-app', category: 'NFC cards and shipping', q: 'Does the other person need the Linkist app to receive my card?', a: 'No. A tap opens your live profile in their phone’s browser, no app needed. Phones without NFC can scan your QR code instead.', links: [{ label: 'NFC cards', href: '/nfc-cards' }] },
@@ -67,8 +61,8 @@ export const CORPUS: readonly HelpEntry[] = ([
   ...TRUTH,
   ...priceEntries(),
   ...HELP,
-  ...HOME_FAQ.map((f) => ({ id: `home-${slug(f.q)}`, category: 'Getting started' as const, q: f.q, a: f.a })),
-  ...FEATURES.flatMap((f) => f.faq.map((x) => ({ id: `${f.slug}-${slug(x.q)}`, category: 'Getting started' as const, q: x.q, a: x.a, links: [{ label: f.name, href: `/features/${f.slug}` }] }))),
+  ...HOME_FAQ.map((f) => ({ id: `home-${questionId(f.q)}`, category: 'Getting started' as const, q: f.q, a: f.a })),
+  ...FEATURES.flatMap((f) => f.faq.map((x) => ({ id: `${f.slug}-${questionId(x.q)}`, category: 'Getting started' as const, q: x.q, a: x.a, links: [{ label: f.name, href: `/features/${f.slug}` }] }))),
 ] as HelpEntry[]).map((e) => ({ ...e, a: fillPlanText(e.a, snapshotPlans()) }));
 
 const STOP = new Set(['the', 'a', 'an', 'is', 'are', 'was', 'do', 'does', 'did', 'i', 'my', 'me', 'we', 'our', 'it', 'its', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'can', 'could', 'would', 'should', 'will', 'what', 'which', 'who', 'how', 'when', 'where', 'why', 'with', 'you', 'your', 'linkist', 'be', 'there', 'this', 'that', 'these', 'have', 'has', 'if', 'at', 'by', 'from', 'about', 'any', 'get', 'please', 'tell', 'know', 'want', 'need', 'use', 'using']);
@@ -115,7 +109,11 @@ function stem(t: string): string {
 }
 
 /** Short forms visitors type, spelled out so they meet the long form in the answers. */
-const ABBREV: Record<string, string> = { prm: 'prm personal relationship manager', icp: 'icp ideal customer profile', crm: 'crm customer relationship management', nfc: 'nfc' };
+const LONG_FORMS = new Map([
+  ['prm', ['personal', 'relationship', 'manager']],
+  ['icp', ['ideal', 'customer', 'profile']],
+  ['crm', ['customer', 'relationship', 'management']],
+]);
 
 const norm = (s: string) =>
   s
@@ -128,7 +126,7 @@ const norm = (s: string) =>
 /** Content tokens: stop words out, stems folded, synonyms mapped to one word. */
 function tokens(s: string): string[] {
   return norm(s)
-    .flatMap((t) => (ABBREV[t] ? ABBREV[t].split(' ') : [t]))
+    .flatMap((t) => [t, ...(LONG_FORMS.get(t) ?? [])])
     .filter((t) => !STOP.has(t))
     .map((t) => {
       const st = stem(t);
@@ -187,11 +185,10 @@ export function search(query: string, limit = 3): KnowledgeHit[] {
     if (form && d.key.startsWith(form)) score += 4;
     hits.push({ entry: d.entry, score });
   }
-  return hits
-    .filter((h) => h.score >= MIN_SCORE)
-    .sort((a, b) => b.score - a.score)
-    .filter((h, i, all) => all.findIndex((x) => x.entry.a === h.entry.a) === i)
-    .slice(0, limit);
+  // Best first, and an answer that stands under two questions only once.
+  const best = new Map<string, KnowledgeHit>();
+  for (const hit of hits.sort((a, b) => b.score - a.score)) if (hit.score >= MIN_SCORE && !best.has(hit.entry.a)) best.set(hit.entry.a, hit);
+  return [...best.values()].slice(0, limit);
 }
 
 /** Greetings and thanks get a friendly reply instead of "I do not know". */
@@ -199,10 +196,10 @@ export function smallTalk(query: string): string | null {
   const k = norm(query).join(' ');
   if (/^(hi|hello|hey|hiya|good (morning|afternoon|evening)|salam|assalamu alaikum|marhaba)( there)?$/.test(k)) return 'Hello. Ask me anything about Linkist: the plans and prices, NFC cards, how it works, the AI, teams, or your data.';
   if (/^(thanks|thank you|thank you very much|thx|cheers|great|ok|okay|cool)$/.test(k)) return 'You are welcome. Anything else you would like to know?';
-  if (/^(who are you|what are you|are you (a )?(bot|human|real|person))$/.test(k)) return 'I am the Linkist assistant, automated, not a live agent. I answer from the help centre and the facts on this site. For a person, email support@linkist.ai.';
+  if (/^(who are you|what are you|are you (a )?(bot|human|real|person))$/.test(k)) return 'I am the Linkist assistant. I am automated, not a person, and I answer from the help centre and the facts on this site. For a person, email support@linkist.ai.';
   return null;
 }
 
 export const SUGGESTED = ['What is a PRM?', 'Do I need an NFC card?', 'How much is the Pro plan?', 'Which plan has ICP Matching?', 'What happens to contacts when someone leaves my team?', 'Is shipping included?'] as const;
 
-export const FALLBACK = 'I do not have an answer for that on this site yet. I only know what Linkist does today, and I would rather say so than guess. Try another wording, browse the help centre, or email support@linkist.ai.';
+export const FALLBACK = 'Our help pages do not cover that yet, and I would rather not guess. You could ask it another way, look through the help centre, or write to support@linkist.ai, where a person reads your message.';

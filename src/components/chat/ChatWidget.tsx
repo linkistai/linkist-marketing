@@ -75,7 +75,7 @@ export function ChatWidget() {
         <span className="sr-only sm:hidden">{open ? 'Close the assistant' : 'Ask Linkist'}</span>
       </button>
       {open ? (
-        <div id="assistant-panel" className="float float--deep float--card flex h-[min(560px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden" role="dialog" aria-label="Linkist assistant">
+        <div id="assistant-panel" className="popup flex h-[min(560px,calc(100dvh-120px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden" role="dialog" aria-label="Linkist assistant">
           <Assistant compact />
         </div>
       ) : null}

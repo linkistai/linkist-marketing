@@ -3,59 +3,84 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CircleUserRound, Menu, X } from 'lucide-react';
 import { G } from '@/lib/glossary';
-import { J, cta } from '@/content/journeys';
+import { J } from '@/content/journeys';
+import { Button } from './Button';
 
-const LINKS = [
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/features', label: 'Features' },
-  { href: '/use-cases', label: 'Use cases' },
-  { href: '/nfc-cards', label: 'NFC cards' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/teams', label: 'Teams' },
-  { href: '/blogs', label: 'Blog' },
+/** The pages in the header, in order. */
+const PAGES: readonly (readonly [href: string, label: string])[] = [
+  ['/how-it-works', 'How it works'],
+  ['/features', 'Features'],
+  ['/use-cases', 'Use cases'],
+  ['/nfc-cards', 'NFC cards'],
+  ['/pricing', 'Pricing'],
+  ['/teams', 'Teams'],
+  ['/blogs', 'Blog'],
 ];
 
 /**
- * The v2 breakpoint: the seven links and the three buttons need 1280 px. It was 1180 px for two buttons, but
- * between the two the container is narrower and three links already broke onto two lines (D80).
+ * From this width the seven pages and three buttons fit in one row. It was 1180 px when there were two
+ * buttons; below 1280 px three of the page names now break onto a second line (D80).
  */
-const DESKTOP = '(min-width: 1280px)';
+const WIDE = '(min-width: 1280px)';
+
+/** While the menu is open: the page behind stays still, and Escape or a wide enough window closes the menu. */
+function useOpenMenu(open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia(WIDE);
+    if (wide.matches) return close();
+
+    const stop = new AbortController();
+    window.addEventListener('keydown', ({ key }) => key === 'Escape' && close(), { signal: stop.signal });
+    wide.addEventListener('change', close, { signal: stop.signal });
+    document.body.style.overflow = 'hidden';
+    return () => {
+      stop.abort();
+      document.body.style.overflow = '';
+    };
+  }, [open, close]);
+}
+
+function PageLinks({ look, onFollow }: { look: string; onFollow?: () => void }) {
+  const path = usePathname();
+  return PAGES.map(([href, label]) => {
+    const here = path === href || path.startsWith(`${href}/`);
+    return (
+      <Link key={href} href={href} aria-current={here ? 'page' : undefined} className={look} onClick={onFollow}>
+        {label}
+      </Link>
+    );
+  });
+}
+
+/** Opens the member's own app (owner, 17 November 2026, D80). */
+function AccountButton({ href, icon, size, className }: { href: string; icon: number; size?: 'sm'; className?: string }) {
+  return (
+    <Button href={href} variant="ghost" size={size} className={className}>
+      <CircleUserRound size={icon} aria-hidden="true" className="shrink-0" />
+      {G.ctaAccount}
+    </Button>
+  );
+}
 
 /**
- * The v2 header: a fixed bar across the full width (owner, 1 October 2026, D67: edge to edge, fixed,
- * one look at any scroll position), its content on the page's container. The lockup sits left, the
- * seven links centre (the current route is tinted red and marked aria-current), and Get NFC Card,
- * Get the App and Account (the app's home, owner, 17 November 2026, D80) right. Below 1280 px the bar
- * keeps Get the App and a 44 px menu button that opens a full-screen overlay with all three; Escape,
- * any link and crossing the breakpoint close it.
+ * The header (v2): one solid bar fixed across the full width of the window, looking the same wherever the
+ * page is scrolled to (owner, 1 October 2026, D67). The logo is on the left, the pages in the middle and
+ * the three buttons on the right. On a narrower window the bar keeps Get the App and a menu button, and
+ * the menu fills the screen with the pages and all three buttons.
  */
 export function Nav() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
-  useEffect(() => {
-    if (!open) return;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    const mq = window.matchMedia(DESKTOP);
-    const onChange = () => {
-      if (mq.matches) setOpen(false);
-    };
-    onChange();
-    document.addEventListener('keydown', onKey);
-    mq.addEventListener('change', onChange);
-    return () => {
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', onKey);
-      mq.removeEventListener('change', onChange);
-    };
-  }, [open]);
-  const current = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+  const close = useCallback(() => setOpen(false), []);
+  useEffect(close, [path, close]);
+  useOpenMenu(open, close);
+
+  const inMenu = 'w-full !min-h-[52px]';
+  const MenuIcon = open ? X : Menu;
   return (
     <>
       <header className="v2nav">
@@ -65,59 +90,45 @@ export function Nav() {
               <Image src="/brand/lockup.png" alt="Linkist" width={1352} height={422} priority className="h-[36px] w-auto sm:h-[44px]" />
             </Link>
             <nav aria-label="Primary" className="hidden items-center gap-0.5 min-[1280px]:flex">
-              {LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className="v2nav__link" aria-current={current(l.href)}>
-                  {l.label}
-                </Link>
-              ))}
+              <PageLinks look="v2nav__link" />
             </nav>
             <div className="hidden items-center gap-2 min-[1280px]:flex">
-              <a href={J.header_get_nfc_card} {...cta(J.header_get_nfc_card, 'btn btn--secondary btn--sm')}>
+              <Button href={J.header_get_nfc_card} variant="secondary" size="sm">
                 {G.ctaNfc}
-              </a>
-              <a href={J.header_get_app} {...cta(J.header_get_app, 'btn btn--primary btn--sm')}>
+              </Button>
+              <Button href={J.header_get_app} size="sm">
                 {G.ctaApp}
-              </a>
-              <a href={J.header_account} {...cta(J.header_account, 'btn btn--ghost btn--sm')}>
-                <CircleUserRound size={17} aria-hidden="true" className="shrink-0" />
-                {G.ctaAccount}
-              </a>
+              </Button>
+              <AccountButton href={J.header_account} icon={17} size="sm" />
             </div>
             <div className="flex items-center gap-2 min-[1280px]:hidden">
-              <a href={J.header_mobile_get_app} {...cta(J.header_mobile_get_app, 'btn btn--primary btn--sm')}>
+              <Button href={J.header_mobile_get_app} size="sm">
                 {G.ctaApp}
-              </a>
-              <button type="button" className="v2nav__menu-btn" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((v) => !v)}>
-                {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+              </Button>
+              <button type="button" aria-expanded={open} aria-controls="mobile-nav" className="v2nav__menu-btn" onClick={() => setOpen(!open)}>
+                <MenuIcon size={20} aria-hidden="true" />
                 <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
               </button>
             </div>
           </div>
         </div>
       </header>
-      {open ? (
+      {open && (
         <div id="mobile-nav" className="v2nav__overlay min-[1280px]:hidden">
           <nav aria-label="Primary mobile" className="flex flex-col">
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="v2nav__big" aria-current={current(l.href)} onClick={() => setOpen(false)}>
-                {l.label}
-              </Link>
-            ))}
+            <PageLinks look="v2nav__big" onFollow={close} />
           </nav>
           <div className="mt-6 flex flex-col gap-2.5">
-            <a href={J.mobile_menu_get_app} {...cta(J.mobile_menu_get_app, 'btn btn--primary w-full !min-h-[52px]')}>
+            <Button href={J.mobile_menu_get_app} className={inMenu}>
               {G.ctaApp}
-            </a>
-            <a href={J.mobile_menu_get_nfc_card} {...cta(J.mobile_menu_get_nfc_card, 'btn btn--secondary w-full !min-h-[52px]')}>
+            </Button>
+            <Button href={J.mobile_menu_get_nfc_card} variant="secondary" className={inMenu}>
               {G.ctaNfc}
-            </a>
-            <a href={J.mobile_menu_account} {...cta(J.mobile_menu_account, 'btn btn--ghost w-full !min-h-[52px]')}>
-              <CircleUserRound size={18} aria-hidden="true" />
-              {G.ctaAccount}
-            </a>
+            </Button>
+            <AccountButton href={J.mobile_menu_account} icon={18} className={inMenu} />
           </div>
         </div>
-      ) : null}
+      )}
     </>
   );
 }

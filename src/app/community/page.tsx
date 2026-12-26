@@ -38,7 +38,7 @@ export default function CommunityPage() {
         }
       />
 
-      <Section tone="charcoal" tight>
+      <Section tone="charcoal">
         <ul className="grid gap-4 md:grid-cols-3" data-reveal="rise" data-reveal-stagger="0.06">
           {WHAT_YOU_GET.map((w) => (
             <li key={w.title} className="card card--hover p-6">
@@ -49,7 +49,7 @@ export default function CommunityPage() {
         </ul>
       </Section>
 
-      <Section tight>
+      <Section>
         <div className="grid gap-10 lg:grid-cols-2">
           <div data-reveal="rise">
             <p className="eyebrow">Follow along</p>

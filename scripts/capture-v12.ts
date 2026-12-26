@@ -10,14 +10,14 @@
  *   pnpm capture:v12 profile    Natalie Vale's profile, light and dark (below)
  */
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { chromium } from '@playwright/test';
+import { pathToFileURL } from 'node:url';
+import type { Page } from '@playwright/test';
 import sharp from 'sharp';
+import { withBrowser } from './lib/browser';
+import { inProject, run, typedNames } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = join(root, '../prototype-v12/linkist_prm_v12.html');
-const outDir = join(root, 'public/screens');
+const src = inProject('../prototype-v12/linkist_prm_v12.html');
+const outDir = inProject('public/screens');
 
 /** Each screen: how to open it, the element that scrolls (for tall captures), and what it shows. */
 export const V12_SCREENS: Record<string, { open: string; tall?: string; caption: string }> = {
@@ -55,8 +55,8 @@ const NATALIE = {
   instagram: 'natalie_vale',
 };
 
-async function captureProfile(page: import('@playwright/test').Page, theme: 'light' | 'dark') {
-  const photo = `data:image/jpeg;base64,${readFileSync(join(root, `scripts/fixtures/natalie-vale-photo-${theme}.jpg`)).toString('base64')}`;
+async function captureProfile(page: Page, theme: 'light' | 'dark') {
+  const photo = `data:image/jpeg;base64,${readFileSync(inProject(`scripts/fixtures/natalie-vale-photo-${theme}.jpg`)).toString('base64')}`;
   await page.evaluate(`document.querySelector('.phone-frame').style.setProperty('height', '844px', 'important')`);
   // The prototype's Save and Share icons take the theme's ink, white on their white buttons in dark: keep them dark.
   await page.addStyleTag({ content: '.pv-fab-btn{color:#141413!important}' });
@@ -74,7 +74,7 @@ async function captureProfile(page: import('@playwright/test').Page, theme: 'lig
     for (const el of document.querySelectorAll('#pvFullscreenOverlay .pv-photo-backdrop, #pvFullscreenOverlay .pv-photo-layer')) el.style.backgroundImage = "url('${photo}')";
   })()`);
   await page.waitForTimeout(600);
-  const png = join(outDir, `v12-profile-natalie-${theme}.png`);
+  const png = `${outDir}/v12-profile-natalie-${theme}.png`;
   await page.locator('.phone-frame').screenshot({ path: png, type: 'png' });
   const webp = png.replace(/\.png$/, '.webp');
   await sharp(png).webp({ quality: 88 }).toFile(webp);
@@ -83,14 +83,9 @@ async function captureProfile(page: import('@playwright/test').Page, theme: 'lig
   console.log(`  ok screens/v12-profile-natalie-${theme}.webp  ${meta.width}x${meta.height}  Natalie Vale's profile, ${theme}`);
 }
 
-async function main() {
-  if (!existsSync(src)) throw new Error(`prototype not found at ${src}`);
-  const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-  const names = (only.length ? only : Object.keys(V12_SCREENS)).filter((n) => n !== 'profile');
-  const profile = !only.length || only.includes('profile');
-  mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 600, height: 2400 }, deviceScaleFactor: 2, colorScheme: 'dark' });
+async function pictureScreens(page: Page) {
+  const names = (typedNames.length ? typedNames : Object.keys(V12_SCREENS)).filter((n) => n !== 'profile');
+  const profile = !typedNames.length || typedNames.includes('profile');
   await page.goto(pathToFileURL(src).href);
   await page.addStyleTag({ content: '.dev-toolbar,.dev-toolbar-btn{display:none!important} .phone-frame{border:0!important;border-radius:0!important;box-shadow:none!important;width:390px!important;height:844px!important} .screen{scrollbar-width:none} *{animation-duration:0s!important;transition-duration:0s!important}' });
   await page.waitForTimeout(500);
@@ -109,16 +104,18 @@ async function main() {
       await page.evaluate(`document.querySelector('.phone-frame').style.setProperty('height', '${844 + Number(extra)}px', 'important')`);
       await page.waitForTimeout(300);
     }
-    const file = join(outDir, `v12-${name}.png`);
+    const file = `${outDir}/v12-${name}.png`;
     await page.locator('.phone-frame').screenshot({ path: file, type: 'png' });
     const meta = await sharp(file).metadata();
     console.log(`  ok screens/v12-${name}.png  ${meta.width}x${meta.height}  ${s.caption}`);
   }
   if (profile) for (const theme of ['light', 'dark'] as const) await captureProfile(page, theme);
-  await browser.close();
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+async function main() {
+  if (!existsSync(src)) throw new Error(`prototype not found at ${src}`);
+  mkdirSync(outDir, { recursive: true });
+  await withBrowser(async (browser) => pictureScreens(await browser.newPage({ viewport: { width: 600, height: 2400 }, deviceScaleFactor: 2, colorScheme: 'dark' })));
+}
+
+run(main);

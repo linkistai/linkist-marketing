@@ -1,53 +1,28 @@
 /**
- * Viewport-height slices of a route for close visual review (the full-page sheets from
- * scripts/review.ts are too small to read at desktop width).
+ * One page in slices of a readable height, for a close look: a picture of the whole page (scripts/review.ts) is too
+ * small to read at desktop width.
  *
- *   pnpm tsx scripts/review-slices.ts / [--width 1440] [--out captures/site-review/slices]
+ *   pnpm tsx scripts/review-slices.ts /pricing [--width 1440] [--out captures/site-review/slices] [--motion]
  */
-import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { fileNameOf, openRoute, routesOr, scrollThrough, windowOf, withBrowser, withWindow } from './lib/browser';
+import { inProject, run, typed, valueOf } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const base = (process.env['REVIEW_BASE_URL'] ?? 'http://localhost:3200').replace(/\/$/, '');
-const args = process.argv.slice(2);
-const route = args.find((a) => a.startsWith('/')) ?? '/';
-const wIdx = args.indexOf('--width');
-const width = wIdx >= 0 ? Number(args[wIdx + 1]) : 1440;
-const oIdx = args.indexOf('--out');
-const out = join(root, oIdx >= 0 ? (args[oIdx + 1] ?? 'captures/site-review/slices') : 'captures/site-review/slices');
-const motion = args.includes('--motion') ? 'on' : 'off';
+const [route = '/'] = routesOr(['/']);
+const width = Number(valueOf('--width') ?? 1440);
+const folder = inProject(valueOf('--out') ?? 'captures/site-review/slices');
+const slice = width > 768 ? 2000 : 2400;
 
-async function main() {
-  mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
-  const height = width > 768 ? 900 : 844;
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: width < 768, hasTouch: width < 768, colorScheme: 'dark' });
-  const page = await ctx.newPage();
-  await page.goto(`${base}${route}?motion=${motion}`, { waitUntil: 'networkidle', timeout: 60_000 });
-  await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 600) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 60));
-    }
-    window.scrollTo(0, 0);
-  });
-  await page.waitForTimeout(600);
-  const total = await page.evaluate(() => document.body.scrollHeight);
-  const sliceH = width > 768 ? 2000 : 2400;
-  const name = route === '/' ? 'home' : route.slice(1).replace(/\//g, '-');
-  let i = 0;
-  for (let y = 0; y < total; y += sliceH) {
-    await page.screenshot({ path: join(out, `${name}-${width}-${i}.png`), fullPage: true, clip: { x: 0, y, width, height: Math.min(sliceH, total - y) } });
-    i++;
-  }
-  console.log(`${route} @${width}: ${total}px tall, ${i} slices in ${out}`);
-  await browser.close();
-}
-
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+run(() =>
+  withBrowser((browser) =>
+    withWindow(browser, windowOf(width, width > 768 ? 900 : 844), async (context) => {
+      const page = await openRoute(context, route, typed.includes('--motion') ? 'on' : 'off');
+      await scrollThrough(page);
+      await page.waitForTimeout(600);
+      const tall = await page.evaluate(() => document.body.scrollHeight);
+      const tops = Array.from({ length: Math.ceil(tall / slice) }, (_, n) => n * slice);
+      for (const [n, y] of tops.entries())
+        await page.screenshot({ path: `${folder}/${fileNameOf(route)}-${width}-${n}.png`, fullPage: true, clip: { x: 0, y, width, height: Math.min(slice, tall - y) } });
+      console.log(`${route} at ${width} px is ${tall} px tall: ${tops.length} slices in ${folder}`);
+    }),
+  ),
+);

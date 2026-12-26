@@ -41,7 +41,7 @@ Never build while the dev server runs.
 
 - `src/content/*` all copy as typed data: home, plans and cards, features, use cases, help, design previews, OG pages, the AI and security facts with their policy citations.
 - `content/blog/*.md` the articles imported from linkist.ai/blogs (JSON front matter, Markdown body, verbatim); `public/blog/<slug>/` their covers and figures.
-- `src/components/*` the component library; `src/motion/*` motion primitives; `src/styles/*` tokens, interactions, mini mockups, extras.
+- `src/components/*` the component library; `src/motion/*` motion primitives; `src/app/globals.css` the design's parts, `src/styles/*` its values and the styles of the cards, the small replays and the campaign pages.
 - `src/lib/site.ts` URLs and `pageMeta()`; `src/lib/glossary.ts` product vocabulary; `src/lib/screens.ts` build-time resolvers for captures and generated assets.
 - `captures/` capture manifest, README and logs. `docs/` audit, checkpoint reports, decision log, confirm list, sitemap, image plan.
 

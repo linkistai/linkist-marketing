@@ -1,5 +1,7 @@
 # Checkpoint 2: system
 
+> A record of how the site stood on 10 September 2026. The basics it describes were written again on 26 December 2026 (D112): the styles are now `globals.css`, `cards.css` and `replay.css`, there is one dark theme, and several of the parts named here are gone.
+
 Date: 10 September 2026. Scope: tokens wired from the prototype, the component library adapted from the reference site and rebranded, motion primitives, the capture and OG pipelines.
 
 ## What was built

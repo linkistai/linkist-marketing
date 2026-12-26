@@ -1,38 +1,31 @@
 /**
- * One-time manual sign-in for the capture pipeline (brief, Appendix C). Opens the installed Chrome
- * with two tabs, the PRM app at m.linkist.ai and the store at prm.linkist.ai. You sign in on both
- * with the verification code; when the app leaves its login page the session is saved to
- * captures/auth/state.json (gitignored) and `pnpm capture` reuses it until it expires.
- * Nothing is typed by the script; no credential is stored in the repository.
+ * The owner's sign-in for `pnpm capture`, once by hand (brief, Appendix C). Chrome opens with two tabs, the app and the
+ * store; sign in on both with the code each of them sends. As soon as the app tab has left its login page the session
+ * is kept in captures/auth/state.json, which git ignores, and `pnpm capture` uses it until it runs out. The script
+ * types nothing and no password is stored.
  */
-import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
 import { HOSTS } from '../captures/manifest';
+import { withBrowser, withWindow } from './lib/browser';
+import { inProject, run } from './lib/script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const statePath = join(root, 'captures/auth/state.json');
+const SESSION = inProject('captures/auth/state.json');
+const QUARTER_OF_AN_HOUR = 15 * 60 * 1000;
 
-async function main() {
-  mkdirSync(dirname(statePath), { recursive: true });
-  // Headed mode uses the installed Google Chrome; the Playwright bundle on this machine is headless-only.
-  const browser = await chromium.launch({ headless: false, channel: 'chrome' });
-  const ctx = await browser.newContext({ viewport: { width: 480, height: 900 } });
-  const app = await ctx.newPage();
-  await app.goto(`${HOSTS.app}/login`);
-  const store = await ctx.newPage();
-  await store.goto(`${HOSTS.store}/UnifiedAuth?next=%2Fstore%2Faccount`);
-  await app.bringToFront();
-  console.log('Sign in on both tabs with the demo account and the verification codes. Waiting up to 15 minutes for the app tab to leave its login page.');
-  await app.waitForURL((u) => !/\/login/.test(u.pathname), { timeout: 900_000 });
-  await app.waitForTimeout(1500);
-  await ctx.storageState({ path: statePath });
-  console.log(`Saved session to ${statePath}. Now run: pnpm capture`);
-  await browser.close();
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(() =>
+  // The browser that comes with Playwright has no window on this machine, so this opens the installed Chrome.
+  withBrowser(
+    (browser) =>
+      withWindow(browser, { viewport: { width: 480, height: 900 } }, async (context) => {
+        const [app, store] = [await context.newPage(), await context.newPage()];
+        await app.goto(`${HOSTS.app}/login`);
+        await store.goto(`${HOSTS.store}/UnifiedAuth?next=%2Fstore%2Faccount`);
+        await app.bringToFront();
+        console.log('Please sign in on both tabs with the demo account. This waits up to 15 minutes for the app tab.');
+        await app.waitForURL(({ pathname }) => !pathname.includes('/login'), { timeout: QUARTER_OF_AN_HOUR });
+        await app.waitForTimeout(1500);
+        await context.storageState({ path: SESSION });
+        console.log(`Signed in. The session is in ${SESSION}; now run pnpm capture.`);
+      }),
+    { headless: false, channel: 'chrome' },
+  ),
+);

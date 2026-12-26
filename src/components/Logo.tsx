@@ -11,7 +11,7 @@ export function LogoMark({ size = 22, className = '' }: { size?: number; classNa
 
 export function Wordmark({ size = 22, className = '' }: { size?: number; className?: string }) {
   return (
-    <span className={`brand ${className}`} style={{ fontSize: size }}>
+    <span className={`inline-flex items-center gap-2 font-display font-bold leading-none tracking-[-0.02em] ${className}`} style={{ fontSize: size }}>
       <LogoMark size={Math.round(size * 1.05)} />
       <span>Linkist</span>
     </span>

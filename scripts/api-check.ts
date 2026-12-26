@@ -6,7 +6,9 @@
  *
  *   pnpm api
  */
-const base = (process.env['REVIEW_BASE_URL'] ?? 'http://localhost:3200').replace(/\/$/, '');
+import { SITE } from './lib/browser';
+import { run } from './lib/script';
+
 const configured = !!process.env['RESEND_API_KEY'] && !!process.env['LEAD_TO'];
 
 interface Check {
@@ -21,7 +23,7 @@ const record = (name: string, ok: boolean, detail: string) => results.push({ nam
 let probe = 0;
 async function post(path: string, body: string | object, headers: Record<string, string> = {}) {
   probe += 1;
-  const res = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': headers['x-forwarded-for'] ?? `10.0.${Math.floor(probe / 250)}.${probe % 250}`, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const res = await fetch(SITE + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': headers['x-forwarded-for'] ?? `10.0.${Math.floor(probe / 250)}.${probe % 250}`, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
   let json: unknown = null;
   try {
     json = await res.json();
@@ -90,7 +92,7 @@ async function main() {
   record('turnstile pass, fail and reset', !process.env['TURNSTILE_SECRET_KEY'] ? true : false, process.env['TURNSTILE_SECRET_KEY'] ? 'secret set: test in the browser with the widget' : 'skipped: no TURNSTILE_SECRET_KEY, the check is feature-flagged off');
 
   // Security headers on a page.
-  const page = await fetch(base + '/');
+  const page = await fetch(SITE + '/');
   const csp = page.headers.get('content-security-policy') ?? '';
   record('CSP header present with frame-ancestors none', /frame-ancestors 'none'/.test(csp) && /default-src 'self'/.test(csp), csp ? csp.slice(0, 80) + '...' : 'missing');
   record('nosniff, frame options, referrer and permissions policies', page.headers.get('x-content-type-options') === 'nosniff' && page.headers.get('x-frame-options') === 'DENY' && !!page.headers.get('referrer-policy') && !!page.headers.get('permissions-policy'), [page.headers.get('x-content-type-options'), page.headers.get('x-frame-options'), page.headers.get('referrer-policy')].join(' / '));
@@ -100,10 +102,10 @@ async function main() {
   for (const [path, host] of [
     ['/start', 'prm.linkist.ai'],
     ['/sign-in', 'prm.linkist.ai'],
-    ['/get-card', 'm.linkist.ai'],
+    ['/get-card', 'prm.linkist.ai/store'],
     ['/learn', '/blogs'],
   ] as const) {
-    const r = await fetch(base + path, { redirect: 'manual' });
+    const r = await fetch(SITE + path, { redirect: 'manual' });
     const loc = r.headers.get('location') ?? '';
     record(`${path} redirects to ${host}`, r.status >= 300 && r.status < 400 && loc.includes(host), `${r.status} -> ${loc}`);
   }
@@ -111,10 +113,7 @@ async function main() {
   for (const r of results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name}: ${r.detail}`);
   const failures = results.filter((r) => !r.ok).length;
   console.log(`api: ${results.length} checks, ${failures} problem(s)${configured ? '' : ' (delivery unconfigured: 503 paths exercised, email delivery not tested)'}`);
-  process.exit(failures ? 1 : 0);
+  return failures;
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(main);

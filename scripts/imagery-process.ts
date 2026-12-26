@@ -13,12 +13,9 @@
  *   pnpm imagery hero-1     masters whose name contains the text
  */
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { basename, dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, extname } from 'node:path';
 import sharp from 'sharp';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const filter = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+import { inProject, run, typedNames } from './lib/script';
 
 const KINDS: readonly { dir: string; out: string; prefix: string; width2x: number; trim: boolean }[] = [
   { dir: 'people', out: 'people', prefix: '', width2x: 900, trim: true },
@@ -34,22 +31,22 @@ async function deliver(src: string, outDir: string, name: string, width2x: numbe
   const base = trim ? await sharp(src).trim({ threshold: 8 }).png().toBuffer() : await sharp(src).png().toBuffer();
   const meta = await sharp(base).metadata();
   const width = Math.min(width2x, meta.width ?? width2x);
-  await sharp(base).resize({ width }).webp({ quality: 86, alphaQuality: 90 }).toFile(join(outDir, `${name}-2x.webp`));
-  await sharp(base).resize({ width: Math.round(width / 2) }).webp({ quality: 84, alphaQuality: 90 }).toFile(join(outDir, `${name}-1x.webp`));
+  await sharp(base).resize({ width }).webp({ quality: 86, alphaQuality: 90 }).toFile(`${outDir}/${name}-2x.webp`);
+  await sharp(base).resize({ width: Math.round(width / 2) }).webp({ quality: 84, alphaQuality: 90 }).toFile(`${outDir}/${name}-1x.webp`);
   return { width, height: meta.height ?? 0 };
 }
 
 async function main() {
   let n = 0;
   for (const kind of KINDS) {
-    const dir = join(root, 'public/assets/masters', kind.dir);
+    const dir = inProject('public/assets/masters', kind.dir);
     if (!existsSync(dir)) continue;
     for (const file of readdirSync(dir)) {
       if (!/\.(png|jpe?g|webp)$/i.test(file)) continue;
       const stem = basename(file, extname(file));
-      if (filter.length && !filter.some((f) => stem.includes(f))) continue;
+      if (typedNames.length && !typedNames.some((part) => stem.includes(part))) continue;
       const name = `${kind.prefix}${stem}`;
-      const { width, height } = await deliver(join(dir, file), join(root, 'public/assets', kind.out), name, kind.width2x, kind.trim);
+      const { width, height } = await deliver(`${dir}/${file}`, inProject('public/assets', kind.out), name, kind.width2x, kind.trim);
       console.log(`  ok assets/${kind.out}/${name}-2x.webp (${width} x ${Math.round((height * width) / Math.max(1, width))})`);
       n += 1;
     }
@@ -57,7 +54,4 @@ async function main() {
   console.log(`${n} master(s) delivered. Masters stay in public/assets/masters (git-ignored).`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run(main);
