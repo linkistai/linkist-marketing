@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 /**
- * Content Security Policy for the marketing site (brief 7, Grownz D31). The pages are prerendered,
+ * Content Security Policy for the marketing site (brief 7). The pages are prerendered,
  * so there is no per-request nonce; inline scripts are allowed because Next.js hydration, the motion
  * pre-paint script and the tag manager's start are inline. Third parties: Cloudflare Turnstile, and the
  * marketing team's Google Tag Manager container with what it loads once the visitor allows it (D75):

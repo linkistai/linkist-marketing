@@ -39,7 +39,7 @@ Set in Vercel (the first three by the owner on 10 September, the last two on 11 
 | `NEXT_PUBLIC_CARD_APP_URL` | `https://m.linkist.ai` | No longer read: nothing on the site links to that host (D73), and `.env.example` dropped it (D82). It can be deleted in Vercel. |
 | `NEXT_PUBLIC_NOINDEX` | `true` | Pre-launch switch: `noindex` on every page, `robots.txt` disallows all. Remove from production on launch day; keep on preview. |
 
-Derived, not set: `NEXT_PUBLIC_ASSET_URL` falls back to Vercel's own `VERCEL_PROJECT_PRODUCTION_URL`, so Open Graph images resolve on the deployment host until the domain exists (Grownz D27). Confirm after the first deploy that `og:image` on any page points at the production host, then set the variable to the domain on launch day.
+Derived, not set: `NEXT_PUBLIC_ASSET_URL` falls back to Vercel's own `VERCEL_PROJECT_PRODUCTION_URL`, so Open Graph images resolve on the deployment host until the domain exists. Confirm after the first deploy that `og:image` on any page points at the production host, then set the variable to the domain on launch day.
 
 Not set, so each feature is off and fails honestly:
 

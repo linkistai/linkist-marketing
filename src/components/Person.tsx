@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Bell, Calendar, Handshake, IdCard, Nfc, QrCode, Radar, Search, Shield, Sparkles, Target, Users, type LucideIcon } from 'lucide-react';
 
 /**
- * Cut-out person from public/assets/people, standing free of any tile (Grownz D25, D28).
+ * Cut-out person from public/assets/people, standing free of any tile.
  * The parent resolves `src` at build time with person() from lib/screens; until the image plan
  * produces the asset (brief 8, pending budget approval) the slot renders nothing, so no layout
  * ever shows a placeholder person.

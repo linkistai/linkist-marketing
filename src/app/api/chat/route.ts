@@ -6,7 +6,7 @@ import { search } from '@/lib/knowledge';
  * Optional Claude upgrade path for the assistant. With ANTHROPIC_API_KEY set, the help entries
  * that match the question are phrased into one short answer; the model is told to use only that
  * context. The context is retrieved here, on the server, from the same corpus the browser uses,
- * so a caller cannot supply their own (Grownz D31). Per-address rate limit, 500-character
+ * so a caller cannot supply their own. Per-address rate limit, 500-character
  * questions, 16 KB bodies. Without the key the route answers 503 and the browser shows the
  * retrieved answer unchanged. Nothing is logged or stored.
  */

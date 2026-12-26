@@ -1,4 +1,4 @@
-/* Grownz interaction patterns re-expressed in Linkist tokens (brief 5 and 6). */
+/* Interaction patterns in Linkist tokens (brief 5 and 6). */
 
 @property --sweep {
   syntax: '<angle>';
@@ -705,7 +705,7 @@ html[data-motion='off'] .nfc::after {
   transition-delay: 0ms !important;
 }
 
-/* Design previews (Grownz D23): one to three phones, fanned on wide screens, a snap strip on phones. */
+/* Design previews: one to three phones, fanned on wide screens, a snap strip on phones. */
 .preview-row {
   display: flex;
   gap: 14px;

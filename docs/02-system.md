@@ -1,6 +1,6 @@
 # Checkpoint 2: system
 
-Date: 10 September 2026. Scope: tokens wired from the prototype, the component library lifted from Grownz and rebranded, motion primitives, the capture and OG pipelines.
+Date: 10 September 2026. Scope: tokens wired from the prototype, the component library adapted from the reference site and rebranded, motion primitives, the capture and OG pipelines.
 
 ## What was built
 
@@ -48,5 +48,5 @@ D1 to D14 in `docs/decision-log.md`.
 
 - No real capture exists yet; every phone frame is a prototype design preview or a pending state.
 - No people, 3D objects or FAQ scenes exist yet; the slots are built and resolve at build time.
-- The Magnific balance check was refused by the session's permission classifier, so the image plan is priced from the Grownz cost records.
+- The Magnific balance check was refused by the session's permission classifier, so the image plan is priced from earlier cost records.
 - Cross-browser passes on Safari, Firefox, Edge, iOS Safari and Android Chrome were not run here; the CSS uses `color-mix`, container units and `@property`, which degrade to static rings and fixed radii where unsupported.

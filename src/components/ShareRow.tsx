@@ -4,7 +4,7 @@ import { Check, Link2, Mail, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 /**
- * Share row: Copy link always copies (the Grownz audit found the old one opened a share sheet
+ * Share row: Copy link always copies (an earlier version opened a share sheet
  * instead), LinkedIn and email, and a separate Share button where the browser offers native sharing.
  */
 export function ShareRow({ url, title }: { url: string; title: string }) {

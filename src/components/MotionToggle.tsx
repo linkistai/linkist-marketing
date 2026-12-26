@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const KEY = 'linkist-motion-2';
 
 /**
- * Footer switch for motion (brief 6, Grownz D24). Motion is on by default; this lets a visitor
+ * Footer switch for motion (brief 6). Motion is on by default; this lets a visitor
  * turn it off for this site, remembered on the device. `?motion=off` does the same for one visit.
  * Switching off stops smooth scrolling at once (SmoothScroll watches the attribute).
  */

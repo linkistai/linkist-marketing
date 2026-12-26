@@ -1,7 +1,7 @@
 /**
  * Design previews from the approved prototype (brief, rule 2 and Appendix A): the three phone
  * renders inside the prototype hero composite are design mockups, not app screens. Until real
- * captures exist they are shown in phone frames with a "Design preview" badge (Grownz D23), never
+ * captures exist they are shown in phone frames with a "Design preview" badge, never
  * as live screens. This script crops each screen out of the composite into public/screens.
  *
  *   pnpm capture:prototype                write public/screens/proto-<name>.png and captures/prototype-log.json

@@ -115,7 +115,7 @@ export const STAGES: readonly Stage[] = [
 ];
 
 
-/** "What powers Linkist": four capability cards, each with a 3D object slot and an animated mini mockup (Grownz D26). */
+/** "What powers Linkist": four capability cards, each with a 3D object slot and an animated mini mockup. */
 export interface Capability {
   readonly title: string;
   readonly body: string;

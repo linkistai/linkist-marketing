@@ -5,7 +5,7 @@
  *   pnpm tokens:check         fail if tokens.css or the checksum is stale
  *
  * tokens.json is the design system (brief, rule 4): measured from the approved prototype until a
- * fuller system is supplied. The dark theme is the default (brief, Design system; Grownz D22);
+ * fuller system is supplied. The dark theme is the default (brief, Design system);
  * the light theme is the backup, selected with data-theme="light".
  */
 import { createHash } from 'node:crypto';

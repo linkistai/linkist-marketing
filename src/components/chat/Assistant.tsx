@@ -30,7 +30,7 @@ export function Assistant({ compact }: { compact?: boolean }) {
   const busyRef = useRef(false);
   useEffect(() => {
     // Braces matter: scrollIntoView returns a Promise in newer Chromium, and React would treat a
-    // returned Promise as a cleanup function and crash the page on the next turn (Grownz D31).
+    // returned Promise as a cleanup function and crash the page on the next turn.
     endRef.current?.scrollIntoView({ block: 'nearest' });
   }, [turns]);
 

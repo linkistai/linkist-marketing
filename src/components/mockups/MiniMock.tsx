@@ -4,7 +4,7 @@ import { Check, Search } from 'lucide-react';
 import { useEffect, useRef, type CSSProperties } from 'react';
 
 /**
- * Mini mockups (brief 5, Grownz D26): card-sized UI sequences that replay what a feature does
+ * Mini mockups (brief 5): card-sized UI sequences that replay what a feature does
  * with example figures, in the "See it move" style. Each variant is CSS keyframes on the 9 s loop
  * (styles/mockups.css, `.mini`), paused off-screen and frozen at its end state when motion is off.
  * They are not app screens and every figure is an example.

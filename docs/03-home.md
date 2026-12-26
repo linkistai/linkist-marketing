@@ -1,6 +1,6 @@
 # Checkpoint 3: home page
 
-Date: 10 September 2026. Built to the prototype's section order (brief, Appendix A) with the Grownz patterns and the Linkist tokens. No generated photography yet (image plan pending approval, C4); every phone frame carries a prototype design preview until the owner's sign-in produces real captures (C2).
+Date: 10 September 2026. Built to the prototype's section order (brief, Appendix A) with the reference site's patterns and the Linkist tokens. No generated photography yet (image plan pending approval, C4); every phone frame carries a prototype design preview until the owner's sign-in produces real captures (C2).
 
 ## What was built
 

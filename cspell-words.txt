@@ -5,7 +5,6 @@ Linkist’s
 lede
 ledes
 Lede
-Grownz
 mockup
 mockups
 inview

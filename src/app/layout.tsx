@@ -18,7 +18,7 @@ import './globals.css';
 // DM Sans for display and headings, Inter for body, UI, labels and figures (brief, Design system; no
 // mono face since the owner's round of 30 September 2026, D65), self-hosted through next/font. The
 // display face uses font-display optional so a slow first load keeps the adjusted fallback instead of
-// reflowing headlines (Grownz D18).
+// reflowing headlines.
 const display = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-display-next', display: 'optional' });
 const body = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-body-next', display: 'swap' });
 

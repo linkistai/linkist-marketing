@@ -4,7 +4,7 @@ import { InView } from '@/components/InView';
 
 /**
  * Phone or browser frame. `src` must be a real capture from public/screens (rule 2), or, with
- * `preview`, a labelled render from the approved prototype (Grownz D23). With no capture yet the
+ * `preview`, a labelled render from the approved prototype. With no capture yet the
  * frame shows a pending state, never a mock. Real captures leave room for a status band above
  * the image; prototype previews carry their own status bar, so `full` lets them fill the screen.
  */

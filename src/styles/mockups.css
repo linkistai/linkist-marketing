@@ -1,5 +1,5 @@
 /*
- * Mini mockups (brief 5, Grownz D26): card-sized UI sequences that replay what a feature does
+ * Mini mockups (brief 5): card-sized UI sequences that replay what a feature does
  * with example figures, the "See it move" style. Every sequence is CSS keyframes on a 9 s loop,
  * paused off-screen and frozen at its end state when motion is off. Every element's static
  * style IS its end state; animations only add the way in, so `animation: none` shows the

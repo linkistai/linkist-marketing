@@ -5,7 +5,7 @@ import { Obj } from '@/components/Person';
 import { CAPABILITIES } from '@/content/home';
 import { object } from '@/lib/screens';
 
-/** "What powers Linkist": four cards, each with a 3D object slot and an animated mini mockup (Grownz D26). */
+/** "What powers Linkist": four cards, each with a 3D object slot and an animated mini mockup. */
 export function CapabilityGrid() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal="rise" data-reveal-stagger="0.08">

@@ -1,5 +1,5 @@
 /**
- * Prototype-derived design previews (brief, rule 2; Grownz D23). None of these is a capture of the
+ * Prototype-derived design previews (brief, rule 2). None of these is a capture of the
  * live app, so each is shown only inside a phone frame, and every section that shows one ends with
  * the DESIGN_NOTE line (PreviewNote; the per-image chip was dropped on 24 September 2026, D55) until
  * real captures from prm.linkist.ai replace them (C2).

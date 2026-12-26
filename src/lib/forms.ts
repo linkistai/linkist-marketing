@@ -1,5 +1,5 @@
 /**
- * Shared server helpers for the API routes (Grownz D31): body parsing that never throws, a
+ * Shared server helpers for the API routes: body parsing that never throws, a
  * best-effort per-address rate limit, Turnstile verification (env-flagged) and Resend delivery.
  */
 import { SUPPORT } from '@/content/company';

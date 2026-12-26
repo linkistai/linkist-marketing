@@ -1,6 +1,6 @@
 /*
  * Objects on cards, the person in the closing band, the laptop frame for browser captures,
- * the hero stage without a panel, and people standing free of tiles (Grownz D25 to D29).
+ * the hero stage without a panel, and people standing free of tiles.
  */
 @layer components {
   /* A small matte 3D object on a card, drifting a little when motion is on. */
@@ -210,7 +210,7 @@
     object-fit: cover;
   }
 
-  /* Keeps the floating assistant launcher clear of the footer links (Grownz audit). */
+  /* Keeps the floating assistant launcher clear of the footer links. */
   /* Clearance for the floating assistant launcher at every width: the footer's last row holds the
      motion and cookie switches, and the launcher must never cover them (Appendix B). */
   .footer-clearance {

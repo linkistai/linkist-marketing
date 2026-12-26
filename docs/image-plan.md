@@ -13,12 +13,12 @@ Approve one of:
 3. **Full**: standard plus a person per use-case page, a still life per in-house article (10) to replace the title cards, and OG persons. About 58 generations and 30 removals, roughly 4,500 credits.
 4. **None**: ship as built: real screens or labelled previews, CSS card renders, token-drawn glyphs in the object slots, title-card covers, no people.
 
-Grownz used about 12,000 credits over six batches, mostly on regenerations after feedback (complete figures, facing the camera, phone screens). This plan front-loads those rules so the first batch is the right one.
+An earlier project used about 12,000 credits over six batches, mostly on regenerations after feedback (complete figures, facing the camera, phone screens). This plan front-loads those rules so the first batch is the right one.
 
 ## Setup, once
 
 - `folders_create` "Linkist website" with `people`, `3d`, `scenes`, `og`, `articles`.
-- Model for people and objects: `imagen-nano-banana-2-flash` (the Grownz log's working model), people at 3:4 2K, objects at 1:1 1K, background removal at 3 credits, masters kept in `public/assets/masters/<kind>/` (git-ignored), delivery as WebP at 1x and 2x under `public/assets/<kind>/` by `pnpm imagery` (scripts/imagery-process.ts, smoke-tested). Download immediately; URLs expire. Log every creation in `docs/image-log.md`.
+- Model for people and objects: `imagen-nano-banana-2-flash`, people at 3:4 2K, objects at 1:1 1K, background removal at 3 credits, masters kept in `public/assets/masters/<kind>/` (git-ignored), delivery as WebP at 1x and 2x under `public/assets/<kind>/` by `pnpm imagery` (scripts/imagery-process.ts, smoke-tested). Download immediately; URLs expire. Log every creation in `docs/image-log.md`.
 - The site resolves each slot at build time (`src/lib/screens.ts`): a delivered file appears on the next build with no code change; an absent file renders nothing or a glyph.
 
 ## Rules carried from the brief

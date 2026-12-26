@@ -16,7 +16,7 @@ declare global {
  * Cloudflare Turnstile widget, rendered only when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set.
  * Tokens are single-use: the widget clears the token when it expires and resets itself whenever
  * `resetSignal` changes (the forms bump it after any failed submission), so a retry never
- * re-sends a consumed token (Grownz D31).
+ * re-sends a consumed token.
  */
 export function Turnstile({ onToken, theme = 'dark', resetSignal = 0 }: { onToken: (token: string) => void; theme?: 'light' | 'dark'; resetSignal?: number }) {
   const siteKey = process.env['NEXT_PUBLIC_TURNSTILE_SITE_KEY'];

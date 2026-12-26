@@ -4,7 +4,7 @@
  * built from the plan, card and bundle data, so a price is never stale. Matching weighs rare words
  * above common ones, folds plurals, expands a few synonyms, and prefers an entry whose question the
  * visitor has asked in full. It says when it does not know (brief 7); a relevance gate keeps
- * off-topic questions from getting a confident wrong answer (Grownz D31). An optional Claude route
+ * off-topic questions from getting a confident wrong answer. An optional Claude route
  * (/api/chat) can phrase answers when configured.
  */
 import { HELP, type HelpEntry } from '@/content/help';

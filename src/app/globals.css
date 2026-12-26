@@ -58,7 +58,7 @@
   --font-body: var(--font-body-next), Inter, system-ui, sans-serif;
 }
 
-/* Site-level scale on top of the prototype's measured sizes (brief, Design system; Grownz D11). */
+/* Site-level scale on top of the prototype's measured sizes (brief, Design system). */
 :root {
   /* Display scale matched to linkist.ai's home page (D16): 72 px and 56 px at 1440, 36 px and 32 px at 390. */
   --display-1: clamp(36px, 1.25rem + 3.6vw, 72px);
@@ -566,7 +566,7 @@ html[data-motion='on'] .dot-live {
 }
 
 /* Phone frame: every dimension a share of its width (container units), so any size keeps circular
-   corners and a correctly sized island (Grownz D23 follow-up). The screen ground is the app's own dark. */
+   corners and a correctly sized island. The screen ground is the app's own dark. */
 .phone {
   position: relative;
   width: 100%;
@@ -943,7 +943,7 @@ html[data-motion='on'] .dot-live {
   line-height: 1;
 }
 
-/* Hero intro: CSS animations keyed on html[data-motion], set before first paint (Grownz D15). */
+/* Hero intro: CSS animations keyed on html[data-motion], set before first paint. */
 @keyframes hero-in {
   from {
     opacity: 0;

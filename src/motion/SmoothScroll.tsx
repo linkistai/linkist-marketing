@@ -4,10 +4,10 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
 /**
- * Inertial smooth scrolling with Lenis (Grownz D30). Native scrolling stays underneath, so
+ * Inertial smooth scrolling with Lenis. Native scrolling stays underneath, so
  * sticky elements, anchors and ScrollTrigger keep working; Lenis only eases the wheel and
  * keyboard input. Off when motion is off (footer switch, `?motion=off`) or on coarse pointers.
- * Watches html[data-motion], so the footer switch stops or starts it at once (Grownz D31).
+ * Watches html[data-motion], so the footer switch stops or starts it at once.
  */
 export function SmoothScroll() {
   const pathname = usePathname();

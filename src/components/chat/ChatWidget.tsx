@@ -14,7 +14,7 @@ const Assistant = dynamic(() => import('./Assistant').then((m) => m.Assistant), 
 /**
  * Floating assistant on every page except /chat and /system. Same brain as the chat page. The
  * launcher is icon-only on small screens and the footer keeps clearance for it at every width, so
- * it never covers footer links or hero controls (Grownz audit finding). On phones it appears after
+ * it never covers footer links or hero controls. On phones it appears after
  * the first scroll so it does not sit on the fold's last button, and so does it on the home page
  * at every width, where the one-screen hero ends in the store badges. Keyboard: opening moves focus to
  * the question, Escape or Close returns it to the launcher, and the panel follows the launcher in
