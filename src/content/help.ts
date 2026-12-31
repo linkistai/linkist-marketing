@@ -71,7 +71,7 @@ export const HELP: readonly HelpEntry[] = [
   e('Profiles and cards', 'Is my profile public?', 'Anyone with your link, QR code or card can see the parts of your profile you make public; you choose what is public (T 12). You are responsible for making your profile accurate and lawful (T 6).', [TERMS]),
   e('Profiles and cards', 'Can I change my profile after my card is printed?', 'Yes. The card points at your live profile, so edits appear the next time anyone taps or scans it. Nothing needs reprinting.'),
   e('Profiles and cards', 'What is a lead capture form?', 'A form on your profile where a visitor leaves their details for you. The plan comparison lists it from Enhanced upwards.'),
-  e('Profiles and cards', 'Can I add my card to Apple Wallet or Google Wallet?', 'Coming soon.'),
+  e('Profiles and cards', 'Can I add my card to Apple Wallet or Google Wallet?', 'Yes. You can add your Linkist card to Apple Wallet or Google Wallet.'),
 
   // Find
   e('Find', 'What is Natural-Language Search?', 'Search your network with what you remember, in normal words, rather than an exact name. For example, the fintech founder you met at GITEX.', [{ label: 'Find', href: '/features/find' }]),

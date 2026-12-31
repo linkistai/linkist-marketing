@@ -138,7 +138,7 @@ export const FEATURES: readonly FeaturePage[] = [
       { key: 'card', title: 'Digital business card', body: 'Photo, name, role, company and the links that matter. One template on Essential, 3 on Enhanced, full customisation on Pro.', screen: 'v6-cards', kind: 'phone', alt: 'Digital business card' },
       { key: 'url', title: 'Personal URL', body: 'A memorable address of your own under linkist.ai/me. It is on your NFC card, in your email signature and on the QR code.', screen: 'profile-zayn', kind: 'phone', alt: 'Personal URL settings', plan: 'Enhanced' },
       { key: 'profiles', title: 'Several profiles', body: 'A personal profile and business profiles for the hats you wear: 1 on Essential, 3 on Enhanced, 5 on Pro. Switch which one a card shares.', screen: 'v6-cards', kind: 'phone', alt: 'Profiles list', plan: 'Enhanced' },
-      { key: 'share', title: 'Sharing and wallet', body: 'Share by NFC tap, QR code, link, WhatsApp, email or SMS. Apple Wallet and Google Wallet are coming soon.', screen: 'v6-share', kind: 'phone', alt: 'Share Contact screen' },
+      { key: 'share', title: 'Sharing and wallet', body: 'Share by NFC tap, QR code, link, WhatsApp, email or SMS, and add your card to Apple Wallet or Google Wallet.', screen: 'v6-share', kind: 'phone', alt: 'Share Contact screen' },
     ],
     faq: [
       { q: 'What if I change jobs?', a: 'Edit the profile once. Every card, QR code and link you have ever shared shows the new details.' },

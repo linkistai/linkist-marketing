@@ -29,7 +29,7 @@ const CASES: readonly (readonly [string, string])[] = [
   ['Can I get a refund?', 'refund'],
   ['What happens to contacts when someone leaves my team?', 'team'],
   ['Is there an iPhone app?', 'coming soon'],
-  ['Can I add my card to Apple Wallet?', 'Coming soon'],
+  ['Can I add my card to Apple Wallet?', 'Yes. You can add'],
   ['Can I write my own NFC sticker with a non-Linkist URL?', 'Only Linkist profiles'],
   ['How do I contact support?', 'support@linkist.ai'],
   ['Is there a lifetime plan?', 'Founders Circle Bundle'],
