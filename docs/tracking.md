@@ -1,11 +1,18 @@
 # Tracking on www.linkist.ai
 
-For the marketing team. Updated 7 October 2026 (decision D75).
+For the marketing team. Updated 31 December 2026 (decision D115). First written 7 October 2026 (D75).
+
+## In short
+
+- The container is already installed. Nothing has to be added to www.linkist.ai to use it.
+- **To add in the container:** Meta and Google Ads tags for `cta_button_click` and `generate_lead`.
+- **Not to add, because each would count twice:** a second Google Analytics tag, a GA4 event tag for `generate_lead`, `sign_up` or any `uae55_` or `love100_` event, and a page view trigger for the Pixel.
+- **To test from outside the UAE:** press Allow in the cookie notice first. Nothing loads before that.
 
 ## What is installed
 
 - Google Tag Manager, container GTM-P8RPQ6RG, on www.linkist.ai and linkist.ai only. Preview and local copies of the site never load it.
-- It loads only after a visitor allows "Cookies for analytics and ads" in the cookie notice. For a returning visitor who allowed it, it starts from the top of `<head>` on every page.
+- It loads only after a visitor allows "Cookies for analytics and ads" in the cookie notice. In the UAE it starts from the first page unless the visitor switches it off (see "Consent by country" below). For a returning visitor who allowed it, it starts from the top of `<head>` on every page.
 - Google Consent Mode is set to granted just before the container loads. If the visitor later switches off under "Cookie choices" in the footer, Consent Mode is updated to denied and the Pixel gets `fbq('consent', 'revoke')`.
 - The `<noscript>` iframe from the install code is left out on purpose: it would run without consent, and it only serves browsers with JavaScript turned off.
 - The site's security policy (CSP) lists every host these tags use. That includes the Pixel's Conversions API gateway from its Meta configuration: tw-0fde0867b14c4d8e9131519b5349f6f2.ecs.us-west-2.on.aws, with the fallback bded8a3c6ae-1-1053047382554.us-central1.run.app.
@@ -22,10 +29,12 @@ Every page is complete HTML for search engines, but moving between pages does no
   { event: 'virtual_page_view', page_path: '/pricing', page_location: 'https://www.linkist.ai/pricing', page_title: 'Pricing: … | Linkist' }
   ```
 
-What to set up in the container:
+Nothing to set up for page views. Both tags count the later pages by themselves:
 
-- **Meta Pixel:** fire the tag that sends PageView on a Custom Event trigger `virtual_page_view` as well as on All Pages. Without this, the Pixel counts only the first page of each visit (the problem seen on the old site in September).
-- **GA4:** nothing needed. The Google tag counts these page changes itself through enhanced measurement ("Page changes based on browser history events", on by default). Do not also send a `page_view` on `virtual_page_view`, or every later page counts twice.
+- **Meta Pixel:** Meta's script sends a PageView on every page change. Do not add a trigger on `virtual_page_view` or on History Change to the Pixel's tag, or every later page counts twice. Checked on the live site on 31 December 2026: one PageView for the first page and one for each of the two pages after it. Until that day this guide asked for such a trigger, because on the old site in September the Pixel counted only the first page.
+- **GA4:** the Google tag counts these page changes through enhanced measurement ("Page changes based on browser history events", which is on). Do not also send a `page_view` on `virtual_page_view`, or every later page counts twice.
+
+`virtual_page_view` stays in the data layer for other tags that need it.
 
 ## Button clicks: `cta_button_click`
 
@@ -42,9 +51,37 @@ Use one of these, not both, or each click counts twice:
 1. **A Just Links click trigger:** Click Classes contains `cta_button_click`, with "Wait for tags" on, because these links leave the site for prm.linkist.ai. Read the placement with an Auto-Event Variable (Element Attribute `data-cta`).
 2. **A Custom Event trigger** `cta_button_click`, with Data Layer Variables `cta_name`, `cta_text` and `cta_url`.
 
+On 31 December 2026 the container had no tag for these clicks, so neither GA4 nor the Pixel receives them yet.
+
+## Leads: `generate_lead`
+
+One event for every form that brings a lead. `form_name` says which:
+
+| `form_name` | When |
+| --- | --- |
+| `love100` | 100 Days of Love: the email is accepted, before the app opens |
+| `complimentary_pro_application` | /early-access since 11 December 2026: an application for complimentary Pro is sent |
+| `early_access_uae55` | /early-access until 11 December 2026: a claim went through. The offer is closed |
+
+The site pushes it to the data layer and also sends it to GA4 itself. Use a Custom Event trigger `generate_lead` for the Google Ads conversion and the Pixel's Lead event, with a Data Layer Variable for `form_name`. No name or email goes into the data layer.
+
+**Key events in GA4.** On 31 December 2026 `page_view`, `session_start`, `first_visit`, `scroll` and `user_engagement` were marked as key events, so every visit counted as a conversion. Unmark those and mark `generate_lead`.
+
 ## The early access page
 
 `/early-access` is the landing page for the UAE 55 ads (16 November 2026, decision D77; changed on 17 November, D79). It has its own short header and footer instead of the site menu.
+
+**The offer closed on 11 December 2026 at 5 PM UAE time (D98).** The page now says so and takes applications for complimentary Pro. The claim events below no longer happen. The page sends these to GA4 now:
+
+| GA4 event | When |
+| --- | --- |
+| `uae55_header_apply` | The apply button in the page's header |
+| `uae55_post_apply`, `uae55_post_free`, `uae55_post_plans` | The links in the text: apply, the free account and the plans |
+| `uae55_apply_submit` | The application form's button, every press |
+| `generate_lead` | An application was sent (`form_name: complimentary_pro_application`) |
+| `uae55_apply_home`, `uae55_apply_plans` | The links to the home page and the plans on the application card |
+
+The rest of this section describes the page as it was while the offer ran.
 
 - **Page views** work as on every other page.
 - **A claim.** When the form succeeds and the confirmation opens, the site pushes:
@@ -73,9 +110,9 @@ Use one of these, not both, or each click counts twice:
 - **Ad links.** Each claim carries the landing address's `utm_` values and the click IDs `gclid`, `fbclid` and `li_fat_id`, and the lead email lists them. So give every ad its own `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`.
 - **LinkedIn.** The site's security policy does not yet list the LinkedIn Insight Tag's hosts. Ask the developer to add them before you put the tag in the container.
 
-## 100 Days of Love (preview, D105)
+## 100 Days of Love (live since 22 December 2026, D111)
 
-/100-days-of-love sends these to GA4 once it is live, with the same consent rules as the rest of the site:
+/100-days-of-love sends these to GA4, with the same consent rules as the rest of the site:
 
 | Event | When |
 | --- | --- |
@@ -91,11 +128,17 @@ Use one of these, not both, or each click counts twice:
 
 ## After the button
 
-The steps after these buttons are in the PRM app at prm.linkist.ai, which is a separate app: sign-up, store, checkout and payment. To measure that part of the funnel, the app's developer has to install the same container there and put the class on its buttons.
+The steps after these buttons are in the PRM app at prm.linkist.ai, which is a separate app: sign-up, store, checkout and payment. On 31 December 2026 the app loaded no container, so no sign-up or purchase there reaches GA4, the Pixel or Google Ads.
+
+To measure that part of the funnel, the app's developer has to install the same container there and send an event for each step the ads need, such as a sign-up and a purchase. Three conditions:
+
+- **Its own GA4 property.** "Linkist PRM (prm.linkist.ai)", G-X86773WM00, was made for the app on 2 December 2026 and has no data yet. The container's Google tag has to choose the property by hostname, so that the app does not report to the website's G-77QMEQVJXH (see "UTM tags on internal links" below).
+- **Consent first.** The container starts only after the visitor accepts in the app's own cookie notice.
+- **No member data.** Keep the tags, the Pixel above all, off the pages that show members' contacts and messages.
 
 ## Still to decide
 
-- **UTM tags on internal links.** Every button link carries `utm_source=linkist_ai&utm_medium=website`, which the PRM app's Entry Links and UTM report reads. Suppose GA4, with this same property, also runs on prm.linkist.ai. Those tags then become each visitor's latest traffic source, and sign-ups are credited to linkist_ai / website instead of where the visitor really came from, for example a Meta ad. Fix it with either a separate GA4 property for the app, or another way for the app to read the placement.
+- **UTM tags on internal links.** Every button link carries `utm_source=linkist_ai&utm_medium=website`, which the PRM app's Entry Links and UTM report reads. Suppose GA4, with this same property, also runs on prm.linkist.ai. Those tags then become each visitor's latest traffic source, and sign-ups are credited to linkist_ai / website instead of where the visitor really came from, for example a Meta ad. The separate property above avoids this.
 - **Consent by country (D87, 27 November 2026).**
   - **How the site knows the country.** The edge middleware (`src/middleware.ts`) reads the visitor's country from Vercel's `x-vercel-ip-country` header. For the UAE it sets the session cookie `linkist-country=AE`.
   - **UAE visitors.** The tags start from their first page unless they switch them off. The notice tells them so and offers "OK" and "Switch off".
